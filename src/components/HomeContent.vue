@@ -8,18 +8,19 @@ defineProps<{
 </script>
 
 <template>
-  <section class="home-stage" aria-label="首页">
+  <section class="home-stage" aria-label="星野">
     <!-- Vast open gallery void belongs to the 3D silk wave.
          Quiet editorial wall plaque anchors bottom-right for asymmetric balance. -->
     <aside class="wall-plaque">
+      <p class="plaque-kicker mono">POLARIS · 星野</p>
       <p class="plaque-copy">
-        写点东西，<br />
-        做点自己会用很久的工具，<br />
-        偶尔把没头没尾的念头留在这儿。
+        写一点字，<br />
+        做几件自己会用很久的小工具，<br />
+        也留些半夜冒出来的念头。
       </p>
       <p class="plaque-copy muted">
-        偏爱克制、干脆、<br />
-        不抢戏的界面。
+        不用着急，<br />
+        随便四处看看就好。
       </p>
       <p class="plaque-foot mono">
         {{ frozen ? "已定格 · 移动鼠标环视" : `UPDATED ${profile.updated}` }}
@@ -42,17 +43,25 @@ defineProps<{
 
 .wall-plaque {
   pointer-events: auto;
-  width: min(232px, 68vw);
+  width: min(244px, 70vw);
   text-align: left;
   animation: plaqueIn 0.65s var(--ease-morph) both;
 }
 
+.plaque-kicker {
+  margin: 0 0 14px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+
 .plaque-copy {
   margin: 0 0 16px;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.9;
-  letter-spacing: 0.02em;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 300;
+  line-height: 2;
+  letter-spacing: 0.04em;
   color: var(--ink);
 }
 
@@ -62,7 +71,7 @@ defineProps<{
 
 .plaque-foot {
   margin: 22px 0 0;
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   color: var(--ink-muted);
 }

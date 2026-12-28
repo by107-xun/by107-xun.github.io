@@ -7,10 +7,10 @@ defineProps<{
 </script>
 
 <template>
-  <section class="now-stage" aria-label="近况">
+  <section class="now-stage" aria-label="停云">
     <div class="now-scroll clean-scroll">
       <div class="now-inner">
-        <p class="now-meta mono">NOW · UPDATED {{ profile.updated }}</p>
+        <p class="now-meta mono">CAPELLA · 停云 · UPDATED {{ profile.updated }}</p>
 
         <div class="now-sections">
           <section
@@ -101,9 +101,10 @@ defineProps<{
 
 .block-title {
   margin: 0 0 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   color: var(--ink-muted);
 }
 
@@ -113,12 +114,15 @@ defineProps<{
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .block-item {
-  font-size: 14px;
-  line-height: 1.82;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.95;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 

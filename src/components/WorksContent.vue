@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="works-stage" aria-label="作品">
+  <section class="works-stage" aria-label="造物">
     <!-- Right-aligned monumental ultra-light project index (zero cards, zero dividers) -->
     <div
       v-if="!activeWork"
@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
       @mouseleave="onListLeave"
     >
       <div class="index-inner">
-        <p class="index-caption mono">SELECTED WORKS · 悬停预览雕塑 · 点击展开</p>
+        <p class="index-caption mono">VEGA · 造物 · 悬停预览雕塑 · 点击展开</p>
 
         <button
           v-for="(item, idx) in works"
@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
       <div class="dossier-inner">
         <button type="button" class="back-btn" @click="closeWork">
           <span class="back-arrow" aria-hidden="true">←</span>
-          <span>返回作品列表</span>
+          <span>返回造物</span>
         </button>
 
         <header class="dossier-head">
@@ -358,7 +358,10 @@ onBeforeUnmount(() => {
 
 .dossier-sub {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 300;
+  letter-spacing: 0.03em;
   color: var(--ink-secondary);
 }
 
@@ -372,8 +375,11 @@ onBeforeUnmount(() => {
 .dossier-desc {
   margin: 0 0 22px;
   max-width: 580px;
+  font-family: var(--font-serif);
   font-size: 14.5px;
-  line-height: 1.85;
+  font-weight: 300;
+  line-height: 1.95;
+  letter-spacing: 0.02em;
   color: var(--ink-secondary);
 }
 

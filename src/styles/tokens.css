@@ -32,7 +32,8 @@
   --p-mid: 92, 114, 145;
   --p-accent: 29, 92, 255;
 
-  --font-display: "Manrope", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Manrope", "Noto Serif SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-literary: "Cormorant Garamond", "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-sans: "Noto Sans SC", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;

@@ -53,9 +53,10 @@ function resonate(id: string, ev: MouseEvent) {
 </script>
 
 <template>
-  <section class="ramblings-stage" aria-label="碎碎念">
+  <section class="ramblings-stage" aria-label="浮光">
     <div class="stream-scroll clean-scroll">
       <div class="stream-inner">
+        <p class="stream-kicker mono">SPICA · 浮光 · 零星念头与片刻碎片</p>
         <header class="stream-head">
           <div class="mood-bar" role="tablist" aria-label="按心境筛选">
             <button
@@ -128,6 +129,13 @@ function resonate(id: string, ev: MouseEvent) {
 
 .stream-inner {
   width: 100%;
+}
+
+.stream-kicker {
+  margin: 0 0 16px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
 }
 
 .stream-head {
@@ -218,8 +226,11 @@ function resonate(id: string, ev: MouseEvent) {
 }
 
 .note-body {
-  font-size: 14.5px;
-  line-height: 1.88;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.98;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 

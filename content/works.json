@@ -7,7 +7,7 @@
     "subtitle": "本地优先的多端个人 AI 桌宠",
     "status": "持续维护",
     "year": "2026",
-    "description": "跑在电脑、桌面副屏、手机与手表上的个人智能体。打通注意力网关、长期记忆与事件融合、双通道 GUI 执行与 MCP 上下文暴露，支持多套 2D / 3D 渲染舞台。",
+    "description": "跑在电脑、桌面副屏、手机与手表上的个人伴随体。把注意力网关、长期记忆与事件融合、双通道 GUI 执行和 MCP 上下文接在同一颗本地大脑上，支持多套 2D / 3D 渲染舞台。",
     "highlights": [
       "Tauri + Vue 3",
       "Local Brain & MCP",
@@ -38,7 +38,7 @@
     "subtitle": "开源 2D 骨骼形象与伴宠黑猫",
     "status": "打磨中",
     "year": "2026",
-    "description": "面向开源 2D 骨骼管线制作的冬装角色与动作资源，附带一只圆滚滚的小黑猫。",
+    "description": "面向开源 2D 骨骼管线做的冬装角色和动作资源，顺手附带了一只圆滚滚的小黑猫。",
     "highlights": [
       "Open 2D Rig",
       "Companion Cat",
@@ -52,13 +52,13 @@
     "code": "03",
     "featured": false,
     "name": "by107.github.io",
-    "subtitle": "连续空间个人主页与粒子实验",
+    "subtitle": "一片装下念头与作品的蓝灰画布",
     "status": "在线",
     "year": "2026",
-    "description": "Markdown 驱动的个人自留地。无卡片单一画布、实时物理粒子聚散与纯静态自动部署。",
+    "description": "由 Markdown 驱动的个人小站。一片流动的蓝灰粒子画布、几个藏起来的彩蛋，推代码即自动部署。",
     "highlights": [
       "Vite + Vue 3",
-      "Canvas 2.5D Particles",
+      "Canvas 3D Silk Wave",
       "GitHub Pages"
     ],
     "repoUrl": "https://github.com/by107-xun/by107-xun.github.io",

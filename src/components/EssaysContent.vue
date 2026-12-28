@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="essays-stage" aria-label="随笔">
+  <section class="essays-stage" aria-label="长笺">
     <!-- Right-aligned monumental ultra-light essay index -->
     <div
       v-if="!activeEssay"
@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
       @mouseleave="hoveredSlug = null"
     >
       <div class="index-inner">
-        <p class="index-caption mono">ESSAYS · 慢一点写下来的长句子</p>
+        <p class="index-caption mono">ALTAIR · 长笺 · 慢一点写下来的长句子</p>
 
         <button
           v-for="(item, idx) in essays"
@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
       <div class="reader-inner">
         <button type="button" class="back-btn" @click="closeEssay">
           <span class="back-arrow" aria-hidden="true">←</span>
-          <span>返回随笔目录</span>
+          <span>返回长笺目录</span>
         </button>
 
         <header class="reader-head">
@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
         <footer class="reader-foot">
           <button type="button" class="back-btn" @click="closeEssay">
             <span class="back-arrow" aria-hidden="true">←</span>
-            <span>回到全部随笔</span>
+            <span>回到全部长笺</span>
           </button>
         </footer>
       </div>
@@ -191,10 +191,11 @@ onBeforeUnmount(() => {
 
 .essay-title {
   display: inline-block;
-  font-size: clamp(26px, 3vw, 38px);
+  font-family: var(--font-serif);
+  font-size: clamp(25px, 2.9vw, 36px);
   font-weight: 300;
-  line-height: 1.22;
-  letter-spacing: -0.02em;
+  line-height: 1.28;
+  letter-spacing: 0.02em;
   color: var(--ink);
   transition: color 0.18s ease;
 }
@@ -292,17 +293,20 @@ onBeforeUnmount(() => {
 .reader-title {
   margin: 0;
   display: inline-block;
-  font-size: clamp(26px, 3vw, 36px);
+  font-family: var(--font-serif);
+  font-size: clamp(25px, 2.9vw, 35px);
   font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  line-height: 1.36;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
 .reader-body {
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 2;
+  font-size: 15.5px;
+  font-weight: 300;
+  line-height: 2.08;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 

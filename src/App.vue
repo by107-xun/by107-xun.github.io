@@ -15,12 +15,12 @@ type RouteId = "home" | "ramblings" | "works" | "essays" | "now";
 const THEME_KEY = "by107.theme.v9";
 const SOUND_KEY = "by107.sound.v9";
 
-const NAV_ITEMS: Array<{ id: RouteId; label: string }> = [
-  { id: "home", label: "首页" },
-  { id: "ramblings", label: "碎碎念" },
-  { id: "works", label: "作品" },
-  { id: "essays", label: "随笔" },
-  { id: "now", label: "近况" },
+const NAV_ITEMS: Array<{ id: RouteId; label: string; star: string }> = [
+  { id: "home", label: "星野", star: "POLARIS" },
+  { id: "ramblings", label: "浮光", star: "SPICA" },
+  { id: "works", label: "造物", star: "VEGA" },
+  { id: "essays", label: "长笺", star: "ALTAIR" },
+  { id: "now", label: "停云", star: "CAPELLA" },
 ];
 
 function loadTheme(): "light" | "dark" {
@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <p class="brand-role">个人空间 · 造物与杂记</p>
+        <p class="brand-role">一隅自留地</p>
 
         <nav class="side-nav" aria-label="站点导航">
           <button
@@ -313,6 +313,7 @@ onBeforeUnmount(() => {
           >
             <span class="nav-dot" aria-hidden="true" />
             <span class="nav-label">{{ item.label }}</span>
+            <span class="nav-star mono" aria-hidden="true">{{ item.star }}</span>
           </button>
         </nav>
       </header>
@@ -558,9 +559,10 @@ onBeforeUnmount(() => {
 
 .brand-role {
   margin: 10px 0 clamp(30px, 5.4vh, 52px);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 300;
+  letter-spacing: 0.16em;
   color: var(--ink-muted);
 }
 
@@ -568,18 +570,19 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 11px;
+  gap: 13px;
 }
 
 .side-nav-item {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   padding: 2px 6px 2px 0;
-  font-size: 13.5px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 300;
+  letter-spacing: 0.14em;
   color: var(--ink-muted);
   transition: color 0.16s ease, transform 0.2s var(--ease-snap);
 }
@@ -592,6 +595,26 @@ onBeforeUnmount(() => {
 .side-nav-item.active {
   color: var(--ink);
   font-weight: 500;
+}
+
+.nav-star {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.22s ease, transform 0.24s var(--ease-snap), color 0.16s ease;
+}
+
+.side-nav-item:hover .nav-star {
+  opacity: 0.72;
+  transform: translateX(0);
+}
+
+.side-nav-item.active .nav-star {
+  opacity: 0.65;
+  color: var(--accent);
+  transform: translateX(0);
 }
 
 .nav-dot {
