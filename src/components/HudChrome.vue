@@ -73,11 +73,11 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
 
       <button
         type="button"
-        class="hud-util mono"
-        :title="props.theme === 'dark' ? '切换浅色终端' : '切换暗色终端'"
+        class="hud-util mono theme-pill"
+        :title="props.theme === 'dark' ? '切到 P3R 蔚蓝明色主题' : '切到暗黑绯红主题'"
         @click="emit('toggle-theme')"
       >
-        {{ props.theme === "dark" ? "WHT" : "BLK" }}
+        {{ props.theme === "dark" ? "P3R ☀" : "DARK ☾" }}
       </button>
 
       <a

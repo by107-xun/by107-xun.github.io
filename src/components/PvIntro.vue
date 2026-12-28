@@ -96,27 +96,27 @@ onBeforeUnmount(() => {
   left: 0;
   right: 0;
   height: 50.5%;
-  background: #0d0e10;
+  background: var(--cut-deep);
   transition: transform 0.44s var(--ease-cut);
   overflow: hidden;
 }
 
 .pv-top {
   top: 0;
-  border-bottom: 1px solid rgba(240, 239, 233, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .pv-bottom {
   bottom: 0;
-  border-top: 1px solid rgba(240, 239, 233, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .pv-halftone {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(240, 239, 233, 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
   background-size: 14px 14px;
-  opacity: 0.5;
+  opacity: 0.48;
 }
 
 .pv-hazard-tape {
@@ -127,21 +127,16 @@ onBeforeUnmount(() => {
   height: 6px;
   background: repeating-linear-gradient(
     -45deg,
-    var(--hazard),
-    var(--hazard) 10px,
-    #0d0e10 10px,
-    #0d0e10 20px
+    var(--cut-pip),
+    var(--cut-pip) 10px,
+    transparent 10px,
+    transparent 20px
   );
-  opacity: 0.7;
+  opacity: 0.78;
 }
 
-.phase-split .pv-top {
-  transform: translateY(-102%);
-}
-
-.phase-split .pv-bottom {
-  transform: translateY(102%);
-}
+.phase-split .pv-top { transform: translateY(-102%); }
+.phase-split .pv-bottom { transform: translateY(102%); }
 
 .pv-slash-white,
 .pv-slash-ribbon {
@@ -155,14 +150,14 @@ onBeforeUnmount(() => {
 
 .pv-slash-white {
   height: 142px;
-  background: #f0efe9;
+  background: var(--cut-secondary);
   opacity: 0.92;
   transition: transform 0.34s var(--ease-snap), opacity 0.24s ease;
 }
 
 .pv-slash-ribbon {
   height: 116px;
-  background: var(--crimson);
+  background: var(--cut-primary);
   transition: transform 0.36s var(--ease-snap) 45ms, opacity 0.24s ease;
 }
 
@@ -186,12 +181,12 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #f0efe9;
+  color: var(--cut-ink);
   transition: opacity 0.22s ease, transform 0.3s var(--ease-snap);
 }
 
 .pv-emblem-wrap {
-  color: #f0efe9;
+  color: var(--cut-ink);
   transform: scale(0.85) rotate(-15deg);
   transition: transform 0.42s var(--ease-snap);
 }
@@ -211,13 +206,13 @@ onBeforeUnmount(() => {
   gap: 10px;
   font-size: 11px;
   letter-spacing: 0.26em;
-  color: rgba(240, 239, 233, 0.8);
+  opacity: 0.85;
 }
 
 .pv-pip {
   width: 6px;
   height: 6px;
-  background: var(--hazard);
+  background: var(--cut-pip);
 }
 
 .pv-word {
@@ -226,13 +221,13 @@ onBeforeUnmount(() => {
   line-height: 0.86;
   letter-spacing: 0.06em;
   transform: skewX(-8deg);
-  text-shadow: 5px 5px 0 rgba(0, 0, 0, 0.38);
+  text-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
 }
 
 .pv-rule {
   width: 196px;
   height: 2px;
-  background: #f0efe9;
+  background: var(--cut-ink);
   transform: scaleX(0.18);
   transition: transform 0.4s var(--ease-snap);
 }
@@ -247,7 +242,8 @@ onBeforeUnmount(() => {
   bottom: 20px;
   font-size: 10.5px;
   letter-spacing: 0.2em;
-  color: rgba(240, 239, 233, 0.5);
+  color: var(--cut-ink);
+  opacity: 0.52;
   transition: opacity 0.2s ease;
 }
 

@@ -72,7 +72,7 @@ function toggleRadio() {
                   <circle cx="90" cy="90" r="74" fill="none" stroke="rgba(240,239,233,0.08)" stroke-width="1" />
                   <circle cx="90" cy="90" r="62" fill="none" stroke="rgba(240,239,233,0.1)" stroke-width="1" stroke-dasharray="14 6" />
                   <circle cx="90" cy="90" r="48" fill="none" stroke="rgba(240,239,233,0.08)" stroke-width="1" />
-                  <circle cx="90" cy="90" r="30" fill="#e61e2a" />
+                  <circle cx="90" cy="90" r="30" fill="var(--crimson)" />
                   <circle cx="90" cy="90" r="24" fill="none" stroke="#0d0e10" stroke-width="1" stroke-dasharray="3 3" />
                   <circle cx="90" cy="90" r="5" fill="#0d0e10" />
                 </svg>

@@ -22,7 +22,7 @@ defineProps<{
     :style="{ '--ox': `${originX}%`, '--oy': `${originY}%` }"
     aria-hidden="true"
   >
-    <!-- 1. DIAMOND MATCH-CUT (Menu Diamond -> Fullscreen Rhombus Portal -> Ops Map Reticle!) -->
+    <!-- 1. DIAMOND MATCH-CUT -->
     <template v-if="kind === 'diamond'">
       <div class="mc-layer mc-diamond-crimson" />
       <div class="mc-layer mc-diamond-paper" />
@@ -38,7 +38,7 @@ defineProps<{
       </div>
     </template>
 
-    <!-- 2. HORIZONTAL APERTURE MATCH-CUT (Crimson Slash -> Expanding Lens Shutter -> Log Spine!) -->
+    <!-- 2. HORIZONTAL APERTURE MATCH-CUT -->
     <template v-else-if="kind === 'aperture'">
       <div class="mc-layer mc-ap-crimson" />
       <div class="mc-layer mc-ap-ink">
@@ -51,7 +51,7 @@ defineProps<{
       </div>
     </template>
 
-    <!-- 3. SPLIT-FOLIO MATCH-CUT (5 Staggered Graphic Poster Columns -> Archive Dossier!) -->
+    <!-- 3. SPLIT-FOLIO MATCH-CUT -->
     <template v-else-if="kind === 'folio'">
       <div class="mc-folio-cols">
         <div v-for="i in 5" :key="i" class="folio-col" :style="{ '--ci': i - 1 }">
@@ -60,14 +60,14 @@ defineProps<{
       </div>
     </template>
 
-    <!-- 4. CONCENTRIC IRIS MATCH-CUT (Compass Circle -> Radial Wipe -> MSR Vinyl Ring!) -->
+    <!-- 4. CONCENTRIC IRIS MATCH-CUT -->
     <template v-else-if="kind === 'iris'">
       <div class="mc-layer mc-iris-crimson" />
       <div class="mc-layer mc-iris-ink">
         <svg class="mc-iris-rings" viewBox="0 0 320 320" fill="none">
-          <circle cx="160" cy="160" r="142" stroke="var(--crimson)" stroke-width="1.5" stroke-dasharray="12 8" />
-          <circle cx="160" cy="160" r="106" stroke="#f0efe9" stroke-width="1" opacity="0.45" />
-          <circle cx="160" cy="160" r="68" stroke="var(--hazard)" stroke-width="1.4" stroke-dasharray="4 6" />
+          <circle cx="160" cy="160" r="142" stroke="var(--cut-primary)" stroke-width="1.6" stroke-dasharray="12 8" />
+          <circle cx="160" cy="160" r="106" stroke="var(--cut-ink)" stroke-width="1" opacity="0.5" />
+          <circle cx="160" cy="160" r="68" stroke="var(--cut-pip)" stroke-width="1.4" stroke-dasharray="4 6" />
         </svg>
         <div class="mc-center-stamp">
           <By107Emblem :size="48" class="mc-emblem" />
@@ -77,7 +77,7 @@ defineProps<{
       </div>
     </template>
 
-    <!-- 5. P5R JAGGED STARBURST MATCH-CUT (Return to Main Lobby!) -->
+    <!-- 5. JAGGED STARBURST / SHARD CUT -->
     <template v-else>
       <div class="mc-layer mc-star-crimson" />
       <div class="mc-layer mc-star-paper" />
@@ -121,17 +121,17 @@ defineProps<{
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #f0efe9;
+  color: var(--cut-ink);
 }
 
 .mc-emblem {
-  color: #f0efe9;
+  color: var(--cut-ink);
 }
 
 .mc-code {
   font-size: 11.5px;
   letter-spacing: 0.3em;
-  color: var(--hazard);
+  color: var(--cut-pip);
 }
 
 .mc-title {
@@ -142,33 +142,25 @@ defineProps<{
   transform: skewX(-8deg);
 }
 
-/* ===== 1. DIAMOND MATCH-CUT (Rhombus expands from click, morphs into target reticle!) ===== */
+/* 1. DIAMOND */
 .mc-diamond-crimson {
-  background: var(--crimson);
+  background: var(--cut-primary);
   clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
 }
 
 .mc-diamond-paper {
-  background: #f0efe9;
+  background: var(--cut-secondary);
   clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
 }
 
 .mc-diamond-ink {
-  background: #0d0e10;
+  background: var(--cut-deep);
   clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
 }
 
-.mc-root.active .mc-diamond-crimson {
-  animation: diamondMorph 0.62s var(--ease-cut) 0ms both;
-}
-
-.mc-root.active .mc-diamond-paper {
-  animation: diamondMorph 0.62s var(--ease-cut) 35ms both;
-}
-
-.mc-root.active .mc-diamond-ink {
-  animation: diamondMorphInOut 0.68s var(--ease-cut) 68ms both;
-}
+.mc-root.active .mc-diamond-crimson { animation: diamondMorph 0.62s var(--ease-cut) 0ms both; }
+.mc-root.active .mc-diamond-paper { animation: diamondMorph 0.62s var(--ease-cut) 35ms both; }
+.mc-root.active .mc-diamond-ink { animation: diamondMorph 0.68s var(--ease-cut) 68ms both; }
 
 .mc-diamond-reticle {
   position: relative;
@@ -180,7 +172,7 @@ defineProps<{
   position: absolute;
   width: 240px;
   height: 240px;
-  border: 2px solid var(--crimson);
+  border: 2px solid var(--cut-primary);
   transform: rotate(45deg);
   animation: reticlePop 0.68s var(--ease-snap) both;
 }
@@ -189,7 +181,7 @@ defineProps<{
   position: absolute;
   width: 184px;
   height: 184px;
-  border: 1px dashed var(--hazard);
+  border: 1px dashed var(--cut-pip);
   transform: rotate(45deg);
   animation: reticlePopRev 0.68s var(--ease-snap) both;
 }
@@ -207,48 +199,20 @@ defineProps<{
 }
 
 @keyframes diamondMorph {
-  0% {
-    clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
-  }
-  44% {
-    clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%);
-  }
-  62% {
-    clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%);
-  }
-  100% {
-    clip-path: polygon(22% 58%, 22% 58%, 22% 58%, 22% 58%);
-  }
+  0% { clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy)); }
+  44% { clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%); }
+  62% { clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%); }
+  100% { clip-path: polygon(22% 58%, 22% 58%, 22% 58%, 22% 58%); }
 }
 
-@keyframes diamondMorphInOut {
-  0% {
-    clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
-  }
-  42% {
-    clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%);
-  }
-  62% {
-    clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%);
-  }
-  100% {
-    clip-path: polygon(22% 58%, 22% 58%, 22% 58%, 22% 58%);
-  }
-}
-
-/* ===== 2. HORIZONTAL APERTURE MATCH-CUT (Slash -> Vertical Open -> Collapse to Left Spine!) ===== */
-.mc-ap-crimson {
-  background: var(--crimson);
-}
-
-.mc-ap-ink {
-  background: #0d0e10;
-}
+/* 2. APERTURE */
+.mc-ap-crimson { background: var(--cut-primary); }
+.mc-ap-ink { background: var(--cut-deep); }
 
 .mc-ap-halftone {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(240, 239, 233, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(240, 248, 255, 0.16) 1px, transparent 1px);
   background-size: 14px 14px;
   opacity: 0.45;
 }
@@ -256,16 +220,11 @@ defineProps<{
 .mc-ap-bar {
   width: 240px;
   height: 3px;
-  background: var(--crimson);
+  background: var(--cut-primary);
 }
 
-.mc-root.active .mc-ap-crimson {
-  animation: apertureCrimson 0.62s var(--ease-cut) both;
-}
-
-.mc-root.active .mc-ap-ink {
-  animation: apertureInk 0.66s var(--ease-cut) 40ms both;
-}
+.mc-root.active .mc-ap-crimson { animation: apertureCrimson 0.62s var(--ease-cut) both; }
+.mc-root.active .mc-ap-ink { animation: apertureInk 0.66s var(--ease-cut) 40ms both; }
 
 @keyframes apertureCrimson {
   0% { clip-path: inset(49% 100% 49% 0); }
@@ -282,7 +241,7 @@ defineProps<{
   100% { clip-path: inset(0 100% 0 0); }
 }
 
-/* ===== 3. SPLIT-FOLIO MATCH-CUT (5 Editorial Columns) ===== */
+/* 3. FOLIO */
 .mc-folio-cols {
   position: absolute;
   inset: 0;
@@ -291,24 +250,19 @@ defineProps<{
 }
 
 .folio-col {
-  background: #0d0e10;
-  border-right: 1px solid rgba(240, 239, 233, 0.14);
+  background: var(--cut-deep);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
   display: grid;
   place-items: center;
   transform: scaleY(0);
   transform-origin: top center;
 }
 
-.folio-col:nth-child(2) {
-  background: var(--crimson);
-}
-
-.folio-col:nth-child(4) {
-  background: #f0efe9;
-}
+.folio-col:nth-child(2) { background: var(--cut-primary); }
+.folio-col:nth-child(4) { background: var(--cut-secondary); }
 
 .folio-stamp {
-  color: #f0efe9;
+  color: var(--cut-ink);
   font-size: clamp(2rem, 5vw, 4rem);
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -326,14 +280,9 @@ defineProps<{
   100% { transform: scaleY(0); transform-origin: bottom center; }
 }
 
-/* ===== 4. CONCENTRIC IRIS MATCH-CUT (Compass Circle -> Vinyl Dial!) ===== */
-.mc-iris-crimson {
-  background: var(--crimson);
-}
-
-.mc-iris-ink {
-  background: #0d0e10;
-}
+/* 4. IRIS */
+.mc-iris-crimson { background: var(--cut-primary); }
+.mc-iris-ink { background: var(--cut-deep); }
 
 .mc-iris-rings {
   position: absolute;
@@ -348,13 +297,8 @@ defineProps<{
   100% { transform: rotate(210deg) scale(0.3); opacity: 0; }
 }
 
-.mc-root.active .mc-iris-crimson {
-  animation: irisMorph 0.64s var(--ease-cut) both;
-}
-
-.mc-root.active .mc-iris-ink {
-  animation: irisMorph 0.66s var(--ease-cut) 45ms both;
-}
+.mc-root.active .mc-iris-crimson { animation: irisMorph 0.64s var(--ease-cut) both; }
+.mc-root.active .mc-iris-ink { animation: irisMorph 0.66s var(--ease-cut) 45ms both; }
 
 @keyframes irisMorph {
   0% { clip-path: circle(0% at var(--ox) var(--oy)); }
@@ -363,35 +307,19 @@ defineProps<{
   100% { clip-path: circle(0% at 74% 38%); }
 }
 
-/* ===== 5. P5R JAGGED STARBURST MATCH-CUT (Return to Main!) ===== */
-.mc-star-crimson { background: var(--crimson); }
-.mc-star-paper { background: #f0efe9; }
-.mc-star-ink { background: #0d0e10; }
+/* 5. STARBURST */
+.mc-star-crimson { background: var(--cut-primary); }
+.mc-star-paper { background: var(--cut-secondary); }
+.mc-star-ink { background: var(--cut-deep); }
 
-.mc-root.active .mc-star-crimson {
-  animation: starCut 0.6s var(--ease-cut) 0ms both;
-}
-
-.mc-root.active .mc-star-paper {
-  animation: starCut 0.6s var(--ease-cut) 32ms both;
-}
-
-.mc-root.active .mc-star-ink {
-  animation: starCut 0.64s var(--ease-cut) 64ms both;
-}
+.mc-root.active .mc-star-crimson { animation: starCut 0.6s var(--ease-cut) 0ms both; }
+.mc-root.active .mc-star-paper { animation: starCut 0.6s var(--ease-cut) 32ms both; }
+.mc-root.active .mc-star-ink { animation: starCut 0.64s var(--ease-cut) 64ms both; }
 
 @keyframes starCut {
-  0% {
-    clip-path: polygon(100% 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 100% 100%);
-  }
-  44% {
-    clip-path: polygon(-20% 0, 120% 0, 120% 100%, -20% 100%, -20% 60%, -20% 40%);
-  }
-  60% {
-    clip-path: polygon(-20% 0, 120% 0, 120% 100%, -20% 100%, -20% 60%, -20% 40%);
-  }
-  100% {
-    clip-path: polygon(-20% 0, -20% 0, -20% 45%, -20% 100%, -20% 100%, -20% 55%);
-  }
+  0% { clip-path: polygon(100% 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 100% 100%); }
+  44% { clip-path: polygon(-20% 0, 120% 0, 120% 100%, -20% 100%, -20% 60%, -20% 40%); }
+  60% { clip-path: polygon(-20% 0, 120% 0, 120% 100%, -20% 100%, -20% 60%, -20% 40%); }
+  100% { clip-path: polygon(-20% 0, -20% 0, -20% 45%, -20% 100%, -20% 100%, -20% 55%); }
 }
 </style>

@@ -98,7 +98,7 @@ function applyTheme(next: "dark" | "light") {
   theme.value = next;
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#0D0E10" : "#ECEBE6");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#0D0E10" : "#EEF5FF");
   try { localStorage.setItem(THEME_KEY, next); } catch { /* noop */ }
 }
 
@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <TacticalBackdrop :watermark="watermarkText" />
+  <TacticalBackdrop :watermark="watermarkText" :theme="theme" />
 
   <HudChrome
     :active-stage="activeStage"
@@ -227,6 +227,7 @@ onBeforeUnmount(() => {
       :ramblings="RAMBLINGS"
       :works="WORKS"
       :essays="ESSAYS"
+      :theme="theme"
       @navigate="navigateTo"
       @hover-stage="hoverWatermark = $event"
     />

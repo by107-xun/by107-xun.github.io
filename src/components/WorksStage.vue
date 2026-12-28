@@ -346,10 +346,11 @@ function selectSlide(idx: number) {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(230, 30, 42, 0.06) 49%,
-    rgba(230, 30, 42, 0.28) 50%,
-    transparent 51.5%
+    var(--crimson-soft) 49%,
+    var(--crimson) 50%,
+    transparent 51.2%
   );
+  opacity: 0.45;
   transform: translateX(-100%);
   animation: sweepPass 7s linear infinite;
   pointer-events: none;
