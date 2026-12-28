@@ -1,63 +1,71 @@
 /* ==========================================================================
-   by107 v8.1 Design Tokens — Porcelain Mist & Architectural Slate-Cobalt
-   90%+ calm mineral surfaces · Deep Prussian ink · ≤3% electric cobalt focus
+   by107 v9 Design Tokens — Lumière Porcelain Blue-Grey-White Gallery
+   Inspired by Swiss-Japanese exhibition architecture & atmospheric restraint.
    ========================================================================== */
 
 :root,
 :root[data-theme="light"] {
-  --ground: #eceff3;
-  --plane: #dde4ee;
-  --plane-edge: rgba(21, 29, 40, 0.08);
-  --surface-hover: rgba(21, 29, 40, 0.042);
-  --surface-active: rgba(28, 91, 255, 0.075);
+  --outer-bg: #e7ecf2;
+  --stage-bg: #eef2f7;
+  --stage-glow: radial-gradient(
+    ellipse 78% 72% at 38% 48%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(222, 231, 243, 0.34) 55%,
+    rgba(210, 222, 238, 0.14) 100%
+  );
 
-  --ink: #151d28;
-  --ink-secondary: #344154;
-  --ink-muted: #617084;
-  --ink-faint: rgba(21, 29, 40, 0.14);
+  --frame-line: rgba(18, 28, 42, 0.16);
+  --rule: rgba(18, 28, 42, 0.1);
+  --rule-strong: rgba(18, 28, 42, 0.24);
+  --surface-hover: rgba(18, 28, 42, 0.04);
 
-  --accent: #1c5bff;
-  --accent-soft: rgba(28, 91, 255, 0.16);
-  --accent-mist: #78a6ff;
+  --ink: #131c29;
+  --ink-secondary: #374559;
+  --ink-muted: #66768c;
+  --ink-faint: rgba(19, 28, 41, 0.22);
 
-  --particle-ink: #131b26;
-  --particle-soft: #8595aa;
-  --particle-accent: #1c5bff;
+  --accent: #1d5cff;
+  --accent-soft: rgba(29, 92, 255, 0.18);
 
-  --rule: rgba(21, 29, 40, 0.11);
-  --rule-strong: rgba(21, 29, 40, 0.24);
+  /* Ordered silk particle palette (RGB triplets for fast Canvas alpha modulation) */
+  --p-deep: 20, 32, 48;
+  --p-mid: 92, 114, 145;
+  --p-accent: 29, 92, 255;
 
-  --font-display: "Barlow Condensed", "Noto Sans SC", -apple-system, sans-serif;
-  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Noto Sans SC", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Fluid spring-like curves: snappy intent, smooth deceleration */
+  --frame-inset: clamp(18px, 2.5vw, 34px);
   --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 :root[data-theme="dark"] {
-  --ground: #0f141c;
-  --plane: #16202f;
-  --plane-edge: rgba(231, 238, 246, 0.08);
-  --surface-hover: rgba(231, 238, 246, 0.055);
-  --surface-active: rgba(82, 142, 255, 0.13);
+  --outer-bg: #0b0f16;
+  --stage-bg: #0e141e;
+  --stage-glow: radial-gradient(
+    ellipse 76% 70% at 38% 48%,
+    rgba(36, 56, 86, 0.34) 0%,
+    rgba(19, 29, 44, 0.18) 55%,
+    rgba(11, 15, 22, 0) 100%
+  );
 
-  --ink: #e7eef6;
-  --ink-secondary: #c6d3e3;
-  --ink-muted: #96a7be;
-  --ink-faint: rgba(231, 238, 246, 0.16);
+  --frame-line: rgba(226, 235, 247, 0.16);
+  --rule: rgba(226, 235, 247, 0.11);
+  --rule-strong: rgba(226, 235, 247, 0.26);
+  --surface-hover: rgba(226, 235, 247, 0.055);
 
-  --accent: #528eff;
-  --accent-soft: rgba(82, 142, 255, 0.22);
-  --accent-mist: #2f5fb8;
+  --ink: #e9eff7;
+  --ink-secondary: #bccadd;
+  --ink-muted: #8496ae;
+  --ink-faint: rgba(233, 239, 247, 0.24);
 
-  --particle-ink: #dde7f4;
-  --particle-soft: #637794;
-  --particle-accent: #528eff;
+  --accent: #5692ff;
+  --accent-soft: rgba(86, 146, 255, 0.24);
 
-  --rule: rgba(231, 238, 246, 0.1);
-  --rule-strong: rgba(231, 238, 246, 0.24);
+  --p-deep: 228, 237, 249;
+  --p-mid: 118, 144, 179;
+  --p-accent: 86, 146, 255;
 }

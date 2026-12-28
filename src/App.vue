@@ -1,21 +1,27 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import EssaysView from "./components/EssaysView.vue";
-import FloatingNav from "./components/FloatingNav.vue";
-import LobbyView from "./components/LobbyView.vue";
-import NowView from "./components/NowView.vue";
-import ParticleField from "./components/ParticleField.vue";
-import RamblingsView from "./components/RamblingsView.vue";
-import SpatialPlane, { type ViewId } from "./components/SpatialPlane.vue";
-import WorksView from "./components/WorksView.vue";
+import EssaysContent from "./components/EssaysContent.vue";
+import HomeContent from "./components/HomeContent.vue";
+import NowContent from "./components/NowContent.vue";
+import RamblingsContent from "./components/RamblingsContent.vue";
+import SilkParticleField from "./components/SilkParticleField.vue";
+import WorksContent from "./components/WorksContent.vue";
 import { ESSAYS, NOW_PROFILE, RAMBLING_MOODS, RAMBLINGS, WORKS } from "./lib/content";
-import { captureSharedMorph } from "./lib/flip";
-import type { SculptureKey } from "./lib/particleShapes";
+import type { SilkMode } from "./lib/silkParticles";
 import { playCatPurr, playTacticalClick } from "./lib/sound";
 
-const THEME_KEY = "by107.theme.v8";
-const SOUND_KEY = "by107.sound.v8";
-const PAT_KEY = "by107.catPats.v1";
+type RouteId = "home" | "ramblings" | "works" | "essays" | "now";
+
+const THEME_KEY = "by107.theme.v9";
+const SOUND_KEY = "by107.sound.v9";
+
+const NAV_ITEMS: Array<{ id: RouteId; label: string }> = [
+  { id: "home", label: "首页" },
+  { id: "ramblings", label: "碎碎念" },
+  { id: "works", label: "作品" },
+  { id: "essays", label: "随笔" },
+  { id: "now", label: "近况" },
+];
 
 function loadTheme(): "light" | "dark" {
   try {
@@ -33,63 +39,97 @@ function loadSound(): boolean {
   }
 }
 
-function loadPatCount(): number {
-  try {
-    const n = Number(localStorage.getItem(PAT_KEY) || "0");
-    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function readHashView(): ViewId {
-  if (typeof window === "undefined") return "lobby";
+function readHashRoute(): RouteId {
+  if (typeof window === "undefined") return "home";
   const h = window.location.hash.replace(/^#/, "");
   if (h === "ramblings" || h === "works" || h === "essays" || h === "now") return h;
-  return "lobby";
+  return "home";
 }
 
 const theme = ref<"light" | "dark">(loadTheme());
 const soundOn = ref<boolean>(loadSound());
-const activeView = ref<ViewId>(readHashView());
-const hoverPreview = ref<ViewId | null>(null);
-const workSculpture = ref<SculptureKey>("work-partita");
-const workDetailOpen = ref(false);
+const activeRoute = ref<RouteId>(readHashRoute());
+const workSilk = ref<SilkMode>("work-partita");
 const essayReading = ref(false);
-const hasInteractedWithCat = ref(false);
-const patCount = ref<number>(loadPatCount());
 
-const pointerX = ref(0);
-const pointerY = ref(0);
+// Easter Eggs: (1) Space freezes flowing particles for 3D inspection, (2) typing "cat"/"meow" or triple-clicking cobalt dot summons minimalist one-line cat
+const frozen = ref(false);
+const easterCatActive = ref(false);
+const whisperToast = ref("");
+let easterCatTimer = 0;
+let toastTimer = 0;
+let dotClicks = 0;
+let dotResetTimer = 0;
+let typedBuffer = "";
+
+// Live outer gutter clock & late-night whisper
+const clockStr = ref("");
+const isLateNight = ref(false);
+let clockTimer = 0;
+
 const pulseSignal = ref<{ id: number; x: number; y: number } | null>(null);
 let pulseSeq = 0;
 
-interface TapMark {
-  id: number;
-  x: number;
-  y: number;
-}
-const tapMarks = ref<TapMark[]>([]);
-
-const activeSculpture = computed<SculptureKey>(() => {
-  if (activeView.value === "lobby") return "cat-lobby";
-  if (activeView.value === "now") return "cat-now";
-  if (activeView.value === "ramblings") return "ramblings";
-  if (activeView.value === "essays") return essayReading.value ? "essays-read" : "essays-list";
-  return workDetailOpen.value ? "work-detail" : workSculpture.value;
+const currentSilk = computed<SilkMode>(() => {
+  if (easterCatActive.value) return "easter-cat";
+  if (activeRoute.value === "home") return "home";
+  if (activeRoute.value === "works") return workSilk.value;
+  if (activeRoute.value === "ramblings") return "ramblings";
+  if (activeRoute.value === "essays") return essayReading.value ? "essays-read" : "essays-list";
+  return "now";
 });
+
+function showWhisper(msg: string, ms = 3200) {
+  whisperToast.value = msg;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    whisperToast.value = "";
+  }, ms);
+}
+
+function triggerCatEasterEgg() {
+  easterCatActive.value = true;
+  frozen.value = false;
+  if (soundOn.value) playCatPurr();
+  showWhisper("一只路过的猫", 3800);
+  window.clearTimeout(easterCatTimer);
+  easterCatTimer = window.setTimeout(() => {
+    easterCatActive.value = false;
+  }, 4400);
+}
+
+function onBrandDotClick() {
+  dotClicks += 1;
+  window.clearTimeout(dotResetTimer);
+  if (dotClicks >= 3) {
+    dotClicks = 0;
+    triggerCatEasterEgg();
+    return;
+  }
+  if (soundOn.value) playTacticalClick(720 + dotClicks * 120);
+  dotResetTimer = window.setTimeout(() => {
+    dotClicks = 0;
+  }, 900);
+}
+
+function toggleFreeze() {
+  frozen.value = !frozen.value;
+  if (soundOn.value) playTacticalClick(frozen.value ? 520 : 860);
+  showWhisper(frozen.value ? "时间定格 · 移动鼠标环视" : "恢复流动", 2200);
+}
 
 function applyTheme(next: "light" | "dark") {
   theme.value = next;
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#0F141C" : "#ECEFF3");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#0B0F16" : "#EAEFF5");
   try { localStorage.setItem(THEME_KEY, next); } catch { /* noop */ }
 }
 
-function toggleTheme() {
-  applyTheme(theme.value === "dark" ? "light" : "dark");
-  if (soundOn.value) playTacticalClick(theme.value === "light" ? 880 : 620);
+function setTheme(next: "light" | "dark") {
+  if (theme.value === next) return;
+  applyTheme(next);
+  if (soundOn.value) playTacticalClick(next === "light" ? 880 : 620);
 }
 
 function toggleSound() {
@@ -102,58 +142,34 @@ function playSoftTick() {
   if (soundOn.value) playTacticalClick(820);
 }
 
-/**
- * 100% interruptible navigation (WWDC Fluid Interfaces):
- * Never locks clicks behind a shutter animation. Captures shared FLIP rect and
- * immediately redirects spatial plane + particle sculpture + route state.
- */
-function navigateTo(target: ViewId, sourceEl?: HTMLElement | null) {
-  if (target === activeView.value) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
-
-  if (sourceEl && target !== "lobby") {
-    captureSharedMorph(target, sourceEl);
-  }
-
-  hoverPreview.value = null;
-  if (target !== "essays") essayReading.value = false;
-  if (target !== "works") workDetailOpen.value = false;
-
-  activeView.value = target;
-  window.scrollTo({ top: 0 });
-  history.replaceState(null, "", target === "lobby" ? "#top" : `#${target}`);
-  if (soundOn.value) playTacticalClick(target === "lobby" ? 660 : 900);
+function navigateTo(next: RouteId) {
+  if (next === activeRoute.value) return;
+  easterCatActive.value = false;
+  if (next !== "essays") essayReading.value = false;
+  activeRoute.value = next;
+  history.replaceState(null, "", next === "home" ? "#top" : `#${next}`);
+  if (soundOn.value) playTacticalClick(next === "home" ? 680 : 880);
 }
 
 function triggerPulse(payload: { x: number; y: number }) {
   pulseSignal.value = { id: ++pulseSeq, x: payload.x, y: payload.y };
 }
 
-function onCatTap(payload: { x: number; y: number }) {
-  patCount.value += 1;
-  try { localStorage.setItem(PAT_KEY, String(patCount.value)); } catch { /* noop */ }
-  if (soundOn.value) playCatPurr();
-
-  const id = ++pulseSeq;
-  tapMarks.value.push({ id, x: payload.x, y: payload.y });
-  window.setTimeout(() => {
-    tapMarks.value = tapMarks.value.filter((m) => m.id !== id);
-  }, 620);
-}
-
-function onPointerMove(e: PointerEvent) {
-  pointerX.value = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-  pointerY.value = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours();
+  const hh = String(h).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  const ss = String(now.getSeconds()).padStart(2, "0");
+  clockStr.value = `${hh}:${mm}:${ss}`;
+  isLateNight.value = h < 5 || h >= 23;
 }
 
 function onHashChange() {
-  const next = readHashView();
-  if (next !== activeView.value) {
-    activeView.value = next;
+  const next = readHashRoute();
+  if (next !== activeRoute.value) {
+    activeRoute.value = next;
     essayReading.value = false;
-    workDetailOpen.value = false;
   }
 }
 
@@ -163,171 +179,514 @@ function onKeyDown(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
 
   const k = e.key.toLowerCase();
-  if (k === "0") navigateTo("lobby");
-  else if (k === "1") navigateTo("ramblings");
-  else if (k === "2") navigateTo("works");
-  else if (k === "3") navigateTo("essays");
-  else if (k === "4") navigateTo("now");
+
+  // Route hotkeys
+  if (k === "0") { navigateTo("home"); return; }
+  if (k === "1") { navigateTo("ramblings"); return; }
+  if (k === "2") { navigateTo("works"); return; }
+  if (k === "3") { navigateTo("essays"); return; }
+  if (k === "4") { navigateTo("now"); return; }
+
+  // Easter Egg #1: Space freezes the flowing silk wave in 3D space
+  if (e.code === "Space" && activeRoute.value !== "essays") {
+    e.preventDefault();
+    toggleFreeze();
+    return;
+  }
+
+  // Easter Egg #2: Type "cat" or "meow" anywhere to summon minimalist one-line cat
+  if (k.length === 1 && /[a-z]/.test(k)) {
+    typedBuffer = (typedBuffer + k).slice(-6);
+    if (typedBuffer.endsWith("cat") || typedBuffer.endsWith("meow")) {
+      typedBuffer = "";
+      triggerCatEasterEgg();
+    }
+  }
 }
 
 onMounted(() => {
   applyTheme(theme.value);
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  updateClock();
+  clockTimer = window.setInterval(updateClock, 1000);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("hashchange", onHashChange);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("pointermove", onPointerMove);
+  window.clearInterval(clockTimer);
+  window.clearTimeout(easterCatTimer);
+  window.clearTimeout(toastTimer);
+  window.clearTimeout(dotResetTimer);
   window.removeEventListener("keydown", onKeyDown);
   window.removeEventListener("hashchange", onHashChange);
 });
 </script>
 
 <template>
-  <!-- Actor 1: Single persistent architectural blue-grey geometric plane -->
-  <SpatialPlane
-    :view="activeView"
-    :hover-preview="hoverPreview"
-    :essay-reading="essayReading"
-    :work-detail-open="workDetailOpen"
-    :pointer-x="pointerX"
-    :pointer-y="pointerY"
-  />
+  <div class="gallery-outer">
+    <!-- Outer left vertical architectural margin controls -->
+    <aside class="outer-left mono" aria-label="显示切换">
+      <button
+        type="button"
+        class="gutter-toggle"
+        :class="{ active: theme === 'light' }"
+        @click="setTheme('light')"
+      >
+        <span class="sq" aria-hidden="true">{{ theme === "light" ? "■" : "□" }}</span>
+        <span>LIGHT</span>
+      </button>
 
-  <!-- Actor 2: Single persistent 2.5D physical particle coalescence sculpture -->
-  <ParticleField
-    :sculpture="activeSculpture"
-    :theme="theme"
-    :hover-preview="hoverPreview"
-    :pulse-signal="pulseSignal"
-    @cat-tap="onCatTap"
-    @first-interact="hasInteractedWithCat = true"
-  />
+      <button
+        type="button"
+        class="gutter-toggle"
+        :class="{ active: theme === 'dark' }"
+        @click="setTheme('dark')"
+      >
+        <span class="sq" aria-hidden="true">{{ theme === "dark" ? "■" : "□" }}</span>
+        <span>DARK</span>
+      </button>
 
-  <!-- Borderless floating corner anchors -->
-  <FloatingNav
-    :view="activeView"
-    :theme="theme"
-    :sound-on="soundOn"
-    @navigate="navigateTo"
-    @toggle-theme="toggleTheme"
-    @toggle-sound="toggleSound"
-  />
+      <button
+        type="button"
+        class="gutter-toggle"
+        :class="{ active: soundOn }"
+        @click="toggleSound"
+      >
+        <span class="sq" aria-hidden="true">{{ soundOn ? "■" : "□" }}</span>
+        <span>AUDIO</span>
+      </button>
+    </aside>
 
-  <!-- Continuous spatial content layer (interruptible, zero black curtain) -->
-  <main class="space-stage">
-    <Transition name="space-morph" mode="out-in">
-      <LobbyView
-        v-if="activeView === 'lobby'"
-        key="lobby"
-        :profile="NOW_PROFILE"
-        :ramblings="RAMBLINGS"
-        :works="WORKS"
-        :essays="ESSAYS"
-        :has-interacted-with-cat="hasInteractedWithCat"
-        @navigate="navigateTo"
-        @hover-preview="hoverPreview = $event"
+    <!-- Single unbroken hairline architectural gallery frame -->
+    <div class="gallery-frame">
+      <!-- Full-bleed silky 3D stippled particle manifold inside the frame -->
+      <SilkParticleField
+        :mode="currentSilk"
+        :theme="theme"
+        :frozen="frozen"
+        :pulse-signal="pulseSignal"
       />
 
-      <RamblingsView
-        v-else-if="activeView === 'ramblings'"
-        key="ramblings"
-        :ramblings="RAMBLINGS"
-        :moods="RAMBLING_MOODS"
-        @pulse="triggerPulse"
-        @tick="playSoftTick"
-      />
+      <!-- Pinned top-left identity & minimal vertical navigation (never jumps!) -->
+      <header class="frame-header">
+        <div class="brand-lockup">
+          <button
+            type="button"
+            class="brand-wordmark"
+            aria-label="by107 首页"
+            @click="navigateTo('home')"
+          >
+            by107
+          </button>
+          <button
+            type="button"
+            class="brand-dot-btn"
+            aria-label="彩蛋小蓝点"
+            title="·"
+            @click="onBrandDotClick"
+          >
+            <span class="brand-dot" :class="{ glowing: easterCatActive }" />
+          </button>
+        </div>
 
-      <WorksView
-        v-else-if="activeView === 'works'"
-        key="works"
-        :works="WORKS"
-        @sculpture-change="workSculpture = $event"
-        @detail-toggle="workDetailOpen = $event"
-        @tick="playSoftTick"
-      />
+        <p class="brand-role">个人空间 · 造物与杂记</p>
 
-      <EssaysView
-        v-else-if="activeView === 'essays'"
-        key="essays"
-        :essays="ESSAYS"
-        @reading-change="essayReading = $event"
-        @tick="playSoftTick"
-      />
+        <nav class="side-nav" aria-label="站点导航">
+          <button
+            v-for="item in NAV_ITEMS"
+            :key="item.id"
+            type="button"
+            class="side-nav-item"
+            :class="{ active: activeRoute === item.id }"
+            :aria-current="activeRoute === item.id ? 'page' : undefined"
+            @click="navigateTo(item.id)"
+          >
+            <span class="nav-dot" aria-hidden="true" />
+            <span class="nav-label">{{ item.label }}</span>
+          </button>
+        </nav>
+      </header>
 
-      <NowView
-        v-else
-        key="now"
-        :profile="NOW_PROFILE"
-        :pat-count="patCount"
-      />
-    </Transition>
-  </main>
+      <!-- Whisper toast for discovered easter eggs -->
+      <Transition name="whisper">
+        <p v-if="whisperToast" class="whisper-toast mono" role="status">
+          {{ whisperToast }}
+        </p>
+      </Transition>
 
-  <!-- Subtle ink-dot click feedback when tapping the black cat sculpture -->
-  <div class="tap-layer" aria-hidden="true">
-    <span
-      v-for="m in tapMarks"
-      :key="m.id"
-      class="tap-mark mono"
-      :style="{ left: `${m.x}px`, top: `${m.y}px` }"
-    >
-      +1
-    </span>
+      <!-- Continuous right/full-frame content layer -->
+      <main class="frame-stage">
+        <Transition name="stage-fade" mode="out-in">
+          <HomeContent
+            v-if="activeRoute === 'home'"
+            key="home"
+            :profile="NOW_PROFILE"
+            :frozen="frozen"
+          />
+
+          <RamblingsContent
+            v-else-if="activeRoute === 'ramblings'"
+            key="ramblings"
+            :ramblings="RAMBLINGS"
+            :moods="RAMBLING_MOODS"
+            @pulse="triggerPulse"
+            @tick="playSoftTick"
+          />
+
+          <WorksContent
+            v-else-if="activeRoute === 'works'"
+            key="works"
+            :works="WORKS"
+            @silk-change="workSilk = $event"
+            @tick="playSoftTick"
+          />
+
+          <EssaysContent
+            v-else-if="activeRoute === 'essays'"
+            key="essays"
+            :essays="ESSAYS"
+            @reading-change="essayReading = $event"
+            @tick="playSoftTick"
+          />
+
+          <NowContent
+            v-else
+            key="now"
+            :profile="NOW_PROFILE"
+          />
+        </Transition>
+      </main>
+    </div>
+
+    <!-- Outer bottom architectural margin line -->
+    <footer class="outer-bottom mono">
+      <span>© by107</span>
+      <span class="outer-right-meta">
+        <button
+          type="button"
+          class="mobile-theme-chip"
+          @click="setTheme(theme === 'light' ? 'dark' : 'light')"
+        >
+          {{ theme === "light" ? "DARK" : "LIGHT" }}
+        </button>
+        <button type="button" class="freeze-chip" @click="toggleFreeze">
+          {{ frozen ? "SPACE 恢复" : "SPACE 定格" }}
+        </button>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>{{ clockStr }}</span>
+        <span v-if="isLateNight" class="late-whisper">· 深夜</span>
+      </span>
+    </footer>
   </div>
 </template>
 
 <style scoped>
-.space-stage {
+.gallery-outer {
   position: relative;
-  z-index: 10;
-  min-height: 100vh;
+  width: 100%;
+  height: 100%;
+  padding: var(--frame-inset);
+  background: var(--outer-bg);
+  transition: background-color 0.36s var(--ease-morph);
 }
 
-/* Crisp, fast non-blocking content dissolve while persistent actors morph smoothly */
-.space-morph-enter-active {
-  transition: opacity 0.24s var(--ease-morph), transform 0.28s var(--ease-morph);
+/* Single razor-thin 1px architectural gallery frame */
+.gallery-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--frame-line);
+  background-color: var(--stage-bg);
+  background-image: var(--stage-glow);
+  overflow: hidden;
+  transition:
+    border-color 0.36s var(--ease-morph),
+    background-color 0.36s var(--ease-morph);
 }
 
-.space-morph-leave-active {
-  transition: opacity 0.14s var(--ease-exit), transform 0.14s var(--ease-exit);
+/* Outer left vertical switches — native vertical-rl dead-centered in outer gutter */
+.outer-left {
+  position: fixed;
+  left: 0;
+  bottom: var(--frame-inset);
+  width: var(--frame-inset);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  z-index: 30;
+  white-space: nowrap;
 }
 
-.space-morph-enter-from {
+.gutter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  color: var(--ink-muted);
+  transition: color 0.16s ease;
+}
+
+.gutter-toggle:hover,
+.gutter-toggle.active {
+  color: var(--ink);
+}
+
+.sq {
+  font-size: 9px;
+  color: var(--accent);
+}
+
+.gutter-toggle:not(.active) .sq {
+  color: var(--ink-muted);
+}
+
+/* Outer bottom margin */
+.outer-bottom {
+  position: fixed;
+  left: var(--frame-inset);
+  right: var(--frame-inset);
+  bottom: 0;
+  height: var(--frame-inset);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  z-index: 30;
+}
+
+.outer-right-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.freeze-chip,
+.mobile-theme-chip {
+  color: var(--ink-muted);
+  transition: color 0.15s ease;
+}
+
+.freeze-chip:hover,
+.mobile-theme-chip:hover {
+  color: var(--accent);
+}
+
+.mobile-theme-chip {
+  display: none;
+}
+
+.meta-sep {
+  opacity: 0.45;
+}
+
+.late-whisper {
+  color: var(--accent);
+}
+
+/* Top-left pinned ultra-light identity & vertical nav */
+.frame-header {
+  position: absolute;
+  top: clamp(26px, 4.2vw, 52px);
+  left: clamp(26px, 4.2vw, 54px);
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  transition: opacity 0.18s ease;
+}
+
+.brand-wordmark:hover {
+  opacity: 0.72;
+}
+
+.brand-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-2px);
+}
+
+.brand-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform 0.22s var(--ease-snap), box-shadow 0.24s ease;
+}
+
+.brand-dot-btn:hover .brand-dot {
+  transform: scale(1.45);
+}
+
+.brand-dot.glowing {
+  transform: scale(1.6);
+  box-shadow: 0 0 0 6px var(--accent-soft);
+}
+
+.brand-role {
+  margin: 10px 0 clamp(30px, 5.4vh, 52px);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.side-nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px 2px 0;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  transition: color 0.16s ease, transform 0.2s var(--ease-snap);
+}
+
+.side-nav-item:hover {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+.side-nav-item.active {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.18s ease, transform 0.22s var(--ease-snap);
+}
+
+.side-nav-item.active .nav-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Whisper toast bottom-left inside frame */
+.whisper-toast {
+  position: absolute;
+  left: clamp(26px, 4.2vw, 54px);
+  bottom: clamp(24px, 3.8vw, 44px);
+  z-index: 25;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.whisper-enter-active,
+.whisper-leave-active {
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-morph);
+}
+
+.whisper-enter-from,
+.whisper-leave-to {
   opacity: 0;
   transform: translateY(6px);
 }
 
-.space-morph-leave-to {
+/* Content stage inside gallery frame */
+.frame-stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-fade-enter-active {
+  transition: opacity 0.28s var(--ease-morph), transform 0.32s var(--ease-morph);
+}
+
+.stage-fade-leave-active {
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.stage-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.stage-fade-leave-to {
   opacity: 0;
   transform: translateY(-4px);
 }
 
-.tap-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-}
-
-.tap-mark {
-  position: fixed;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  transform: translate(-50%, -50%);
-  animation: markFloat 0.6s var(--ease-morph) forwards;
-}
-
-@keyframes markFloat {
-  0% {
-    opacity: 0.95;
-    transform: translate(-50%, -40%) scale(0.8);
+@media (max-width: 820px) {
+  .gallery-outer {
+    height: auto;
+    min-height: 100vh;
+    padding: 12px 12px 38px;
   }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -220%) scale(1.05);
+  .gallery-frame {
+    min-height: calc(100vh - 50px);
+    height: auto;
+    overflow: visible;
+  }
+  .outer-left {
+    display: none;
+  }
+  .mobile-theme-chip {
+    display: inline-block;
+  }
+  .outer-bottom {
+    left: 12px;
+    right: 12px;
+    height: 36px;
+  }
+  .frame-header {
+    position: relative;
+    top: 0;
+    left: 0;
+    padding: 24px 20px 12px;
+  }
+  .brand-role {
+    margin-bottom: 18px;
+  }
+  .side-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .frame-stage {
+    height: auto;
   }
 }
 </style>
