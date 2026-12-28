@@ -1,62 +1,65 @@
 [
   {
     "id": "partita",
+    "code": "OP-01",
     "featured": true,
-    "name": "Partita",
-    "subtitle": "本地优先的多端个人 AI 桌宠与全链路生活协作者",
-    "status": "持续迭代 · 开源",
+    "name": "PARTITA",
+    "subtitle": "本地优先的多端个人 AI 桌宠",
+    "status": "ACTIVE",
     "year": "2026",
-    "description": "一套跑在自己电脑、手机、手表与桌面副屏上的本地化个人智能体：结合注意力网关、长期记忆与事件融合、双通道 GUI 执行、MCP 上下文暴露以及多引擎形象舞台（.iki / Sprite / Live2D / VRM / MMD）。",
+    "description": "跑在电脑、桌面副屏、手机与手表上的个人智能体。注意力网关、长期记忆与事件融合、双通道 GUI 执行、MCP 上下文暴露，支持 .iki / Sprite / Live2D / VRM / MMD 多渲染舞台。",
     "highlights": [
-      "Tauri + Vue 3 + Node/TS",
-      "Local-First Brain & MCP",
-      "多端联动（PC · 副屏 · 手机 · 手表）",
-      "Modular Packaging"
+      "Tauri + Vue 3",
+      "Local Brain & MCP",
+      "PC · Desk · Phone · Watch",
+      "Modular Build"
     ],
     "repoUrl": "https://github.com/by107-xun/Partita",
     "images": [
       {
         "src": "/assets/works/partita-arch.png",
-        "caption": "System Architecture · 多层感官与记忆协同总览"
+        "caption": "FIG.01 // SYSTEM ARCHITECTURE"
       },
       {
         "src": "/assets/works/partita-embodiment.png",
-        "caption": "Embodiment Stage · 多渲染后端形象与动作驱动"
+        "caption": "FIG.02 // EMBODIMENT STAGE"
       },
       {
         "src": "/assets/works/partita-modular.png",
-        "caption": "Living Modular Engineering · 模块化构建与端侧协同"
+        "caption": "FIG.03 // MODULAR ENGINEERING"
       }
     ]
   },
   {
     "id": "by107-iki",
+    "code": "OP-02",
     "featured": false,
-    "name": "by107 · 开源 2D 骨骼形象",
-    "subtitle": "自带小黑猫伴宠的原创冬装 .iki 角色",
-    "status": "持续精修",
+    "name": "BY107.IKI",
+    "subtitle": "开源 2D 骨骼形象与伴宠黑猫",
+    "status": "IN_PROGRESS",
     "year": "2026",
-    "description": "面向开源 2D 骨骼渲染管线制作的原创角色与动作资源，附带一只独立摇尾巴的小黑猫伴宠——也是这个网站图标与页脚彩蛋的本体来源。",
+    "description": "面向开源 2D 骨骼管线制作的冬装角色与动作资源，附带一只独立摇尾巴的小黑猫。",
     "highlights": [
-      "Open 2D Rig (.iki)",
-      "Companion Black Cat",
-      "Expressions & Physics"
+      "Open 2D Rig",
+      "Companion Cat",
+      "Expressions"
     ],
     "repoUrl": "https://github.com/by107-xun/Partita",
     "images": []
   },
   {
-    "id": "by107-room",
+    "id": "by107-site",
+    "code": "OP-03",
     "featured": false,
-    "name": "by107.github.io",
-    "subtitle": "你正在逛的这间深夜自留地",
-    "status": "刚开张",
+    "name": "BY107.GITHUB.IO",
+    "subtitle": "当前终端页面",
+    "status": "ONLINE",
     "year": "2026",
-    "description": "纯静态 Vite + Vue 3 构建的动态个人空间：Markdown 驱动碎碎念与随笔、物理惯性光效卡片、内置激光逗猫互动与纯前端草稿生成器，推送即由 GitHub Actions 自动部署。",
+    "description": "Markdown 驱动的个人站点。纯静态构建，推代码即自动部署。",
     "highlights": [
-      "Vite + Vue 3 + TS",
-      "Markdown Content Pipeline",
-      "Interactive Black Cat"
+      "Vite + Vue 3",
+      "Markdown",
+      "GitHub Pages"
     ],
     "repoUrl": "https://github.com/by107-xun/by107-xun.github.io",
     "images": []

@@ -6,29 +6,64 @@ let ambientNoiseNode: AudioBufferSourceNode | null = null;
 
 function ensureAudio(): AudioContext | null {
   if (typeof window === "undefined") return null;
-  const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const AudioCtor =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtor) return null;
   if (!ctx) ctx = new AudioCtor();
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
 }
 
-export function playSoftChime(freq = 587.33): void {
+/** Crisp Arknights / P5R tactical tick on UI confirm */
+export function playTacticalClick(pitch = 880): void {
   const audio = ensureAudio();
   if (!audio) return;
   const now = audio.currentTime;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, now);
-  osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.22);
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(pitch, now);
+  osc.frequency.exponentialRampToValueAtTime(pitch * 0.48, now + 0.045);
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+  gain.gain.linearRampToValueAtTime(0.035, now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
   osc.connect(gain);
   gain.connect(audio.destination);
   osc.start(now);
-  osc.stop(now + 0.34);
+  osc.stop(now + 0.06);
+}
+
+/** Crisp diagonal shutter whoosh-snap */
+export function playShutterSlash(): void {
+  const audio = ensureAudio();
+  if (!audio) return;
+  const now = audio.currentTime;
+  const dur = 0.16;
+  const buf = audio.createBuffer(1, Math.floor(audio.sampleRate * dur), audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const env = Math.sin((i / data.length) * Math.PI);
+    data[i] = (Math.random() * 2 - 1) * env * 0.45;
+  }
+  const src = audio.createBufferSource();
+  src.buffer = buf;
+  const filter = audio.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(1800, now);
+  filter.frequency.exponentialRampToValueAtTime(520, now + dur);
+  filter.Q.value = 1.4;
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.04, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(audio.destination);
+  src.start(now);
+}
+
+export function playSoftChime(freq = 587.33): void {
+  playTacticalClick(freq * 1.4);
 }
 
 export function playCatMeow(): void {
@@ -42,20 +77,20 @@ export function playCatMeow(): void {
   osc.type = "triangle";
   osc.frequency.setValueAtTime(520, now);
   osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
-  osc.frequency.exponentialRampToValueAtTime(490, now + 0.26);
+  osc.frequency.exponentialRampToValueAtTime(490, now + 0.25);
 
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(1600, now);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.05, now + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+  gain.gain.exponentialRampToValueAtTime(0.048, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.27);
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(audio.destination);
   osc.start(now);
-  osc.stop(now + 0.3);
+  osc.stop(now + 0.29);
 }
 
 export function playCatPurr(): void {
@@ -71,11 +106,11 @@ export function playCatPurr(): void {
   osc.frequency.setValueAtTime(84, now);
   lfo.type = "sine";
   lfo.frequency.setValueAtTime(24, now);
-  lfoGain.gain.setValueAtTime(0.018, now);
+  lfoGain.gain.setValueAtTime(0.016, now);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.032, now + 0.08);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+  gain.gain.linearRampToValueAtTime(0.03, now + 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
 
   lfo.connect(lfoGain);
   lfoGain.connect(gain.gain);
@@ -84,11 +119,11 @@ export function playCatPurr(): void {
 
   osc.start(now);
   lfo.start(now);
-  osc.stop(now + 0.46);
-  lfo.stop(now + 0.46);
+  osc.stop(now + 0.44);
+  lfo.stop(now + 0.44);
 }
 
-const LOFI_NOTES = [261.63, 329.63, 392.0, 493.88, 523.25, 587.33, 659.25];
+const RADIO_NOTES = [220, 261.63, 329.63, 392.0, 440, 523.25];
 
 export function toggleAmbientSoundscape(): boolean {
   const audio = ensureAudio();
@@ -103,24 +138,23 @@ export function toggleAmbientSoundscape(): boolean {
     if (ambientGain) {
       const now = audio.currentTime;
       ambientGain.gain.cancelScheduledValues(now);
-      ambientGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+      ambientGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
     }
     const oldNoise = ambientNoiseNode;
     ambientNoiseNode = null;
     window.setTimeout(() => {
       try { oldNoise?.stop(); } catch { /* noop */ }
-    }, 450);
+    }, 400);
     return false;
   }
 
   ambientActive = true;
   const master = audio.createGain();
   master.gain.setValueAtTime(0.0001, audio.currentTime);
-  master.gain.exponentialRampToValueAtTime(0.09, audio.currentTime + 0.8);
+  master.gain.exponentialRampToValueAtTime(0.085, audio.currentTime + 0.7);
   master.connect(audio.destination);
   ambientGain = master;
 
-  // Gentle midnight rain pink-ish noise
   const bufferSize = audio.sampleRate * 3;
   const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
   const data = buffer.getChannelData(0);
@@ -130,7 +164,7 @@ export function toggleAmbientSoundscape(): boolean {
     b0 = 0.997 * b0 + white * 0.029;
     b1 = 0.985 * b1 + white * 0.032;
     b2 = 0.950 * b2 + white * 0.048;
-    data[i] = (b0 + b1 + b2 + white * 0.015) * 0.38;
+    data[i] = (b0 + b1 + b2 + white * 0.015) * 0.36;
   }
 
   const noise = audio.createBufferSource();
@@ -138,7 +172,7 @@ export function toggleAmbientSoundscape(): boolean {
   noise.loop = true;
   const filter = audio.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = 640;
+  filter.frequency.value = 620;
   const rainGain = audio.createGain();
   rainGain.gain.value = 0.34;
   noise.connect(filter);
@@ -150,22 +184,22 @@ export function toggleAmbientSoundscape(): boolean {
   const strikeBell = () => {
     if (!ambientActive || !ctx || !ambientGain) return;
     const now = ctx.currentTime;
-    const freq = LOFI_NOTES[Math.floor(Math.random() * LOFI_NOTES.length)];
+    const freq = RADIO_NOTES[Math.floor(Math.random() * RADIO_NOTES.length)];
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, now);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.14, now + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+    g.gain.exponentialRampToValueAtTime(0.12, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
     osc.connect(g);
     g.connect(ambientGain);
     osc.start(now);
-    osc.stop(now + 2.5);
+    osc.stop(now + 2.3);
   };
 
   strikeBell();
-  ambientTimer = window.setInterval(strikeBell, 2800);
+  ambientTimer = window.setInterval(strikeBell, 2900);
   return true;
 }
 

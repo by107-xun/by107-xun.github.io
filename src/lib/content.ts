@@ -30,6 +30,7 @@ export interface WorkImage {
 
 export interface WorkItem {
   id: string;
+  code?: string;
   featured: boolean;
   name: string;
   subtitle: string;

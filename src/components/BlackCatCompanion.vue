@@ -5,7 +5,6 @@ import { playCatMeow, playCatPurr } from "../lib/sound";
 const props = defineProps<{
   laserOn: boolean;
   patCount: number;
-  summonNonce: number;
 }>();
 
 const emit = defineEmits<{
@@ -14,13 +13,12 @@ const emit = defineEmits<{
 }>();
 
 const CAT_LINES = [
-  "喵？摸头按次收小鱼干。",
-  "半夜还在刷网页呀，记得喝口水。",
-  "按键盘 L 可以掏出激光笔逗我～",
-  "胡说八道挺好的，这里又没外人。",
-  "尾巴摇得越快，说明光标离我越近。",
-  "悄悄告诉你，连敲 meow 会掉猫爪雨。",
-  "今天也在认真替 by107 看门！",
+  "喵。",
+  "按 L 掏激光笔。",
+  "敲 meow 试试。",
+  "别熬太晚。",
+  "尾巴摇得挺累的。",
+  "小鱼干呢？",
 ];
 
 interface PawPrint {
@@ -30,7 +28,7 @@ interface PawPrint {
   rot: number;
 }
 
-const catX = ref(typeof window !== "undefined" ? Math.max(40, window.innerWidth - 118) : 900);
+const catX = ref(typeof window !== "undefined" ? Math.max(40, window.innerWidth - 114) : 900);
 const catVx = ref(0);
 const facingLeft = ref(false);
 const tucked = ref(false);
@@ -39,11 +37,11 @@ const pouncing = ref(false);
 const squishing = ref(false);
 const running = ref(false);
 const nearCursor = ref(false);
+const returningHome = ref(false);
 const bubbleText = ref("");
 const laserPos = ref({ x: -100, y: -100 });
 const pawPrints = ref<PawPrint[]>([]);
 const purrBurstKey = ref(0);
-const returningHome = ref(false);
 
 let raf = 0;
 let idleTimer = 0;
@@ -56,12 +54,12 @@ const mouse = { x: -999, y: -999 };
 
 const tailSpeed = computed(() => {
   if (sleepy.value) return "4.8s";
-  if (props.laserOn || running.value) return "0.62s";
-  if (nearCursor.value) return "1.15s";
+  if (props.laserOn || running.value) return "0.6s";
+  if (nearCursor.value) return "1.1s";
   return "2.4s";
 });
 
-function showBubble(msg: string, ms = 3200) {
+function showBubble(msg: string, ms = 2600) {
   bubbleText.value = msg;
   window.clearTimeout(bubbleTimer);
   bubbleTimer = window.setTimeout(() => {
@@ -73,12 +71,11 @@ function resetIdle() {
   if (sleepy.value) {
     sleepy.value = false;
     pounceOnce();
-    showBubble("唔…差点打盹了！", 2200);
   }
   window.clearTimeout(idleTimer);
   idleTimer = window.setTimeout(() => {
     if (!props.laserOn) sleepy.value = true;
-  }, 24000);
+  }, 26000);
 }
 
 function spawnPaw(x: number, y?: number) {
@@ -87,12 +84,12 @@ function spawnPaw(x: number, y?: number) {
     id,
     x,
     y: y ?? 14 + Math.random() * 14,
-    rot: (Math.random() - 0.5) * 32,
+    rot: (Math.random() - 0.5) * 30,
   });
   if (pawPrints.value.length > 14) pawPrints.value.shift();
   window.setTimeout(() => {
     pawPrints.value = pawPrints.value.filter((p) => p.id !== id);
-  }, 1900);
+  }, 1800);
 }
 
 function pounceOnce() {
@@ -101,19 +98,19 @@ function pounceOnce() {
     pouncing.value = true;
     window.setTimeout(() => {
       pouncing.value = false;
-    }, 460);
+    }, 440);
   });
 }
 
 function triggerCelebration(reason: string) {
   pounceOnce();
   playCatMeow();
-  showBubble(reason, 4200);
+  showBubble(reason, 3600);
   const w = window.innerWidth;
   for (let i = 0; i < 10; i++) {
     window.setTimeout(() => {
-      spawnPaw(40 + Math.random() * (w - 80), 16 + Math.random() * 44);
-    }, i * 95);
+      spawnPaw(40 + Math.random() * (w - 80), 16 + Math.random() * 40);
+    }, i * 90);
   }
 }
 
@@ -122,7 +119,6 @@ function onPatCat() {
     tucked.value = false;
     pounceOnce();
     playCatMeow();
-    showBubble("探头！我又出来啦", 2200);
     return;
   }
   resetIdle();
@@ -132,12 +128,12 @@ function onPatCat() {
     squishing.value = true;
     window.setTimeout(() => {
       squishing.value = false;
-    }, 420);
+    }, 400);
   });
   purrBurstKey.value++;
   const nextCount = props.patCount + 1;
   if (nextCount > 0 && nextCount % 7 === 0) {
-    triggerCelebration(`第 ${nextCount} 次撸猫达成！撒一波小猫爪 🐾`);
+    triggerCelebration(`PAT × ${nextCount} // 喵！`);
     emit("secret-meow");
   } else {
     if (nextCount % 3 === 0) playCatMeow();
@@ -149,9 +145,7 @@ function onPatCat() {
 function onPointerMove(e: PointerEvent) {
   mouse.x = e.clientX;
   mouse.y = e.clientY;
-  if (props.laserOn) {
-    laserPos.value = { x: e.clientX, y: e.clientY };
-  }
+  if (props.laserOn) laserPos.value = { x: e.clientX, y: e.clientY };
   const dist = Math.hypot(e.clientX - (catX.value + 38), e.clientY - (window.innerHeight - 44));
   nearCursor.value = dist < 170;
   resetIdle();
@@ -165,7 +159,7 @@ function onKeyDown(e: KeyboardEvent) {
     if (keyBuffer.endsWith("meow")) {
       keyBuffer = "";
       tucked.value = false;
-      triggerCelebration("暗号 meow 触发成功！黑猫正在全场巡游 🐾");
+      triggerCelebration("CODE: MEOW // 解锁");
       emit("secret-meow");
     }
   }
@@ -188,7 +182,7 @@ function tick() {
     const dx = targetX - catX.value;
     if (Math.abs(dx) > 10) {
       facingLeft.value = dx < 0;
-      catVx.value += Math.sign(dx) * Math.min(1.4, Math.abs(dx) * 0.035);
+      catVx.value += Math.sign(dx) * Math.min(1.45, Math.abs(dx) * 0.036);
       catVx.value *= 0.86;
       catX.value = Math.min(maxX, Math.max(minX, catX.value + catVx.value));
       running.value = Math.abs(catVx.value) > 0.7;
@@ -205,11 +199,11 @@ function tick() {
       }
     }
   } else if (returningHome.value) {
-    const homeX = Math.max(40, window.innerWidth - 118);
+    const homeX = Math.max(40, window.innerWidth - 114);
     const dx = homeX - catX.value;
     if (Math.abs(dx) > 6) {
       facingLeft.value = dx < 0;
-      catVx.value += Math.sign(dx) * Math.min(0.65, Math.abs(dx) * 0.02);
+      catVx.value += Math.sign(dx) * Math.min(0.7, Math.abs(dx) * 0.022);
       catVx.value *= 0.88;
       catX.value = Math.min(maxX, Math.max(minX, catX.value + catVx.value));
       running.value = Math.abs(catVx.value) > 0.6;
@@ -236,25 +230,14 @@ watch(
       returningHome.value = false;
       tucked.value = false;
       sleepy.value = false;
-      showBubble("发现红点了！！冲呀！", 2400);
+      showBubble("发现红点！", 2000);
       playCatMeow();
     } else {
       running.value = false;
-      showBubble("红点怎么不见了…我回角落趴会儿", 2200);
       returnTimer = window.setTimeout(() => {
         if (!props.laserOn) returningHome.value = true;
-      }, 1500);
+      }, 1200);
     }
-  }
-);
-
-watch(
-  () => props.summonNonce,
-  () => {
-    tucked.value = false;
-    sleepy.value = false;
-    pounceOnce();
-    showBubble("在呢在呢，随时等你回来胡说八道～", 2600);
   }
 );
 
@@ -265,9 +248,6 @@ onMounted(() => {
   window.addEventListener("resize", onResize);
   resetIdle();
   raf = requestAnimationFrame(tick);
-  window.setTimeout(() => {
-    showBubble("喵，右下角有只黑猫，点我或按 L 试试看", 3800);
-  }, 1500);
 });
 
 onBeforeUnmount(() => {
@@ -282,7 +262,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Laser dot cursor -->
   <div
     v-if="laserOn && laserPos.x > 0"
     class="laser-cursor"
@@ -290,7 +269,6 @@ onBeforeUnmount(() => {
     aria-hidden="true"
   />
 
-  <!-- Fading ink paw prints along viewport bottom -->
   <div class="paw-layer" aria-hidden="true">
     <span
       v-for="p in pawPrints"
@@ -298,25 +276,14 @@ onBeforeUnmount(() => {
       class="paw-print"
       :style="{ left: `${p.x}px`, bottom: `${p.y}px`, transform: `rotate(${p.rot}deg)` }"
     >
-      🐾
+      ✦
     </span>
   </div>
 
-  <!-- Living companion cat -->
   <div
     class="cat-anchor"
-    :class="{
-      tucked,
-      sleepy,
-      pouncing,
-      squishing,
-      running,
-      'facing-left': facingLeft,
-    }"
-    :style="{
-      transform: `translate3d(${catX}px, 0, 0)`,
-      '--tail-speed': tailSpeed,
-    }"
+    :class="{ tucked, sleepy, pouncing, squishing, running, 'facing-left': facingLeft }"
+    :style="{ transform: `translate3d(${catX}px, 0, 0)`, '--tail-speed': tailSpeed }"
   >
     <Transition name="bubble-pop">
       <div
@@ -324,11 +291,11 @@ onBeforeUnmount(() => {
         class="cat-bubble"
         :class="{ 'align-left': catX < 240 }"
       >
-        {{ bubbleText }}
+        <span class="bubble-inner">{{ bubbleText }}</span>
       </div>
     </Transition>
 
-    <div v-if="sleepy && !tucked" class="zzz-stack" aria-hidden="true">
+    <div v-if="sleepy && !tucked" class="zzz-stack mono" aria-hidden="true">
       <span>z</span><span>Z</span><span>z</span>
     </div>
 
@@ -337,22 +304,22 @@ onBeforeUnmount(() => {
     <button
       type="button"
       class="cat-actor"
-      :title="tucked ? '点我把小黑猫叫出来' : '摸摸小黑猫（按 L 可用激光笔逗它）'"
+      :title="tucked ? '叫出黑猫' : 'CAT-07（按 L 逗猫）'"
       @click="onPatCat"
     >
       <img src="/assets/cat/cat-tail.png" alt="" class="cat-tail" aria-hidden="true" />
-      <img src="/assets/cat/cat-body.png" alt="by107 小黑猫彩蛋" class="cat-body" />
+      <img src="/assets/cat/cat-body.png" alt="CAT-07 小黑猫" class="cat-body" />
     </button>
 
     <button
       v-if="!tucked"
       type="button"
-      class="tuck-btn"
-      title="先让黑猫躲进角落探头"
-      aria-label="收起小黑猫到角落"
+      class="tuck-btn mono"
+      title="收起黑猫"
+      aria-label="收起黑猫"
       @click.stop="tucked = true"
     >
-      —
+      -
     </button>
   </div>
 </template>
@@ -360,15 +327,15 @@ onBeforeUnmount(() => {
 <style scoped>
 .laser-cursor {
   position: fixed;
-  top: -8px;
-  left: -8px;
-  width: 16px;
-  height: 16px;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 0%, #ff4866 42%, rgba(255, 72, 102, 0) 75%);
-  box-shadow: 0 0 18px 4px rgba(255, 68, 102, 0.78);
+  background: radial-gradient(circle, #ffffff 0%, #e61e2a 45%, rgba(230, 30, 42, 0) 78%);
+  box-shadow: 0 0 18px 4px rgba(230, 30, 42, 0.85);
   pointer-events: none;
-  z-index: 120;
+  z-index: 190;
   will-change: transform;
 }
 
@@ -376,52 +343,52 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 54;
+  z-index: 64;
 }
 
 .paw-print {
   position: fixed;
-  font-size: 16px;
+  font-size: 13px;
+  color: var(--crimson);
   opacity: 0;
-  filter: drop-shadow(0 2px 6px rgba(126, 182, 255, 0.35));
-  animation: pawFade 1.85s ease-out forwards;
+  animation: pawFade 1.7s ease-out forwards;
 }
 
 @keyframes pawFade {
   0% { opacity: 0; transform: scale(0.5); }
-  15% { opacity: 0.72; transform: scale(1.05); }
-  100% { opacity: 0; transform: translateY(-16px) scale(0.92); }
+  15% { opacity: 0.9; transform: scale(1.1); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.8); }
 }
 
 .cat-anchor {
   position: fixed;
   left: 0;
-  bottom: 10px;
-  z-index: 58;
-  width: 84px;
-  height: 76px;
+  bottom: 27px;
+  z-index: 68;
+  width: 82px;
+  height: 74px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   will-change: transform;
-  transition: bottom 0.38s var(--ease-spring);
+  transition: bottom 0.34s var(--ease-snap);
 }
 
 .cat-anchor.tucked {
-  bottom: -44px;
+  bottom: -26px;
 }
 
 .cat-actor {
   position: relative;
-  width: 78px;
-  height: 72px;
+  width: 76px;
+  height: 70px;
   border: 0;
   background: transparent;
   padding: 0;
   display: block;
   transform-origin: bottom center;
-  transition: transform 0.24s var(--ease-spring);
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.38));
+  transition: transform 0.22s var(--ease-snap);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
 }
 
 .cat-anchor.facing-left .cat-actor {
@@ -431,8 +398,8 @@ onBeforeUnmount(() => {
 .cat-body {
   position: relative;
   z-index: 2;
-  width: 66px;
-  height: 62px;
+  width: 64px;
+  height: 60px;
   object-fit: contain;
   display: block;
   user-select: none;
@@ -446,8 +413,8 @@ onBeforeUnmount(() => {
   right: 2px;
   bottom: 10px;
   z-index: 1;
-  width: 28px;
-  height: 40px;
+  width: 26px;
+  height: 38px;
   object-fit: contain;
   transform-origin: 20% 85%;
   animation: tailWag var(--tail-speed, 2.4s) ease-in-out infinite;
@@ -466,27 +433,27 @@ onBeforeUnmount(() => {
 }
 
 .cat-anchor.running .cat-body {
-  animation: catHopRun 0.24s ease-in-out infinite alternate;
+  animation: catHop 0.22s ease-in-out infinite alternate;
 }
 
-@keyframes catHopRun {
+@keyframes catHop {
   from { transform: translateY(0) rotate(-3deg); }
   to { transform: translateY(-7px) rotate(4deg); }
 }
 
 .cat-anchor.pouncing .cat-body {
-  animation: catPounce 0.44s var(--ease-spring);
+  animation: catPounce 0.42s var(--ease-snap);
 }
 
 @keyframes catPounce {
   0% { transform: scale(1.08, 0.88) translateY(0); }
-  40% { transform: scale(0.94, 1.1) translateY(-22px); }
+  40% { transform: scale(0.94, 1.1) translateY(-20px); }
   75% { transform: scale(1.06, 0.92) translateY(0); }
   100% { transform: scale(1, 1) translateY(0); }
 }
 
 .cat-anchor.squishing .cat-body {
-  animation: catSquish 0.4s var(--ease-bounce);
+  animation: catSquish 0.38s var(--ease-snap);
 }
 
 @keyframes catSquish {
@@ -498,48 +465,52 @@ onBeforeUnmount(() => {
 
 .cat-anchor.sleepy .cat-body {
   transform: scale(1.06, 0.9);
-  filter: brightness(0.92);
 }
 
+/* P5R stark comic-cut speech bubble */
 .cat-bubble {
   position: absolute;
-  bottom: 90px;
-  right: -6px;
+  bottom: 86px;
+  right: -4px;
   width: max-content;
-  max-width: 230px;
-  padding: 8px 13px;
-  border-radius: 14px;
-  background: var(--surface-strong);
-  border: 1px solid var(--border-strong);
-  color: var(--ink-primary);
+  max-width: 210px;
+  padding: 7px 13px;
+  background: var(--contrast);
+  color: var(--contrast-ink);
+  border-left: 4px solid var(--crimson);
+  transform: skewX(-10deg);
   font-size: 12.5px;
-  line-height: 1.48;
-  box-shadow: var(--shadow-float);
-  backdrop-filter: blur(16px);
+  font-weight: 700;
+  box-shadow: var(--shadow-hard);
   pointer-events: none;
 }
 
 .cat-bubble.align-left {
   right: auto;
-  left: -6px;
+  left: -4px;
+}
+
+.bubble-inner {
+  display: inline-block;
+  transform: skewX(10deg);
 }
 
 .purr-ring {
   position: absolute;
   left: 50%;
   bottom: 24px;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
-  border-radius: 50%;
-  border: 2px solid var(--accent-warm);
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border: 2px solid var(--crimson);
+  transform: rotate(45deg);
   pointer-events: none;
-  animation: purrExpand 0.65s ease-out forwards;
+  animation: purrExpand 0.55s ease-out forwards;
 }
 
 @keyframes purrExpand {
-  0% { transform: scale(0.8); opacity: 0.9; }
-  100% { transform: scale(3.4); opacity: 0; }
+  0% { transform: rotate(45deg) scale(0.7); opacity: 0.95; }
+  100% { transform: rotate(45deg) scale(3); opacity: 0; }
 }
 
 .zzz-stack {
@@ -548,39 +519,37 @@ onBeforeUnmount(() => {
   right: 8px;
   display: flex;
   gap: 3px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--accent-primary);
+  font-size: 11px;
+  color: var(--ink-dim);
   pointer-events: none;
 }
 
 .zzz-stack span {
-  animation: zzzFloat 2.4s ease-in-out infinite;
+  animation: zzzFloat 2.2s ease-in-out infinite;
 }
 
-.zzz-stack span:nth-child(2) { animation-delay: 0.45s; font-size: 14px; }
-.zzz-stack span:nth-child(3) { animation-delay: 0.9s; }
+.zzz-stack span:nth-child(2) { animation-delay: 0.4s; font-size: 13px; }
+.zzz-stack span:nth-child(3) { animation-delay: 0.8s; }
 
 @keyframes zzzFloat {
-  0%, 100% { opacity: 0.25; transform: translateY(4px); }
-  50% { opacity: 0.95; transform: translateY(-6px); }
+  0%, 100% { opacity: 0.2; transform: translateY(3px); }
+  50% { opacity: 0.95; transform: translateY(-5px); }
 }
 
 .tuck-btn {
   position: absolute;
   top: 2px;
   right: -8px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-strong);
-  color: var(--ink-muted);
-  font-size: 10px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink-dim);
+  font-size: 11px;
   display: grid;
   place-items: center;
   opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.16s ease;
 }
 
 .cat-anchor:hover .tuck-btn,
@@ -590,12 +559,12 @@ onBeforeUnmount(() => {
 
 .bubble-pop-enter-active,
 .bubble-pop-leave-active {
-  transition: opacity 0.22s ease, transform 0.26s var(--ease-bounce);
+  transition: opacity 0.18s ease, transform 0.22s var(--ease-snap);
 }
 
 .bubble-pop-enter-from,
 .bubble-pop-leave-to {
   opacity: 0;
-  transform: translateY(8px) scale(0.92);
+  transform: skewX(-10deg) translateY(8px);
 }
 </style>
