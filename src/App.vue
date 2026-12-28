@@ -91,11 +91,11 @@ function triggerCatEasterEgg() {
   easterCatActive.value = true;
   frozen.value = false;
   if (soundOn.value) playCatPurr();
-  showWhisper("一只路过的猫", 3800);
+  showWhisper("by107 · >ω<", 4400);
   window.clearTimeout(easterCatTimer);
   easterCatTimer = window.setTimeout(() => {
     easterCatActive.value = false;
-  }, 4400);
+  }, 5000);
 }
 
 function onBrandDotClick() {
@@ -180,13 +180,6 @@ function onKeyDown(e: KeyboardEvent) {
 
   const k = e.key.toLowerCase();
 
-  // Route hotkeys
-  if (k === "0") { navigateTo("home"); return; }
-  if (k === "1") { navigateTo("ramblings"); return; }
-  if (k === "2") { navigateTo("works"); return; }
-  if (k === "3") { navigateTo("essays"); return; }
-  if (k === "4") { navigateTo("now"); return; }
-
   // Easter Egg #1: Space freezes the flowing silk wave in 3D space
   if (e.code === "Space" && activeRoute.value !== "essays") {
     e.preventDefault();
@@ -194,14 +187,31 @@ function onKeyDown(e: KeyboardEvent) {
     return;
   }
 
-  // Easter Egg #2: Type "cat" or "meow" anywhere to summon minimalist one-line cat
-  if (k.length === 1 && /[a-z]/.test(k)) {
-    typedBuffer = (typedBuffer + k).slice(-6);
-    if (typedBuffer.endsWith("cat") || typedBuffer.endsWith("meow")) {
+  // Easter Egg #2: Type "by107", "cat", or "meow" anywhere (suppress 1/0 route jump while typing "by107")
+  if (k.length === 1 && /[a-z0-9]/.test(k)) {
+    const typingSig =
+      (typedBuffer.endsWith("by") && k === "1") ||
+      (typedBuffer.endsWith("by1") && k === "0") ||
+      (typedBuffer.endsWith("by10") && k === "7");
+    typedBuffer = (typedBuffer + k).slice(-8);
+    if (
+      typedBuffer.endsWith("by107") ||
+      typedBuffer.endsWith("cat") ||
+      typedBuffer.endsWith("meow")
+    ) {
       typedBuffer = "";
       triggerCatEasterEgg();
+      return;
     }
+    if (typingSig) return;
   }
+
+  // Route hotkeys
+  if (k === "0") { navigateTo("home"); return; }
+  if (k === "1") { navigateTo("ramblings"); return; }
+  if (k === "2") { navigateTo("works"); return; }
+  if (k === "3") { navigateTo("essays"); return; }
+  if (k === "4") { navigateTo("now"); return; }
 }
 
 onMounted(() => {

@@ -77,10 +77,112 @@ export function createGrainMetadata(): GrainMeta[] {
   return meta;
 }
 
+export interface SignaturePoint {
+  x: number;
+  y: number;
+  z: number;
+  accent: boolean;
+  core: boolean;
+}
+
+let cachedSignaturePoints: SignaturePoint[] | null = null;
+
 /**
- * Evaluate minimalist single-line geometric cat contour (Easter Egg).
- * Pure architectural vector Bezier curve — sleek ears, poised back, curled tail,
- * plus two pinpoint glowing cobalt eyes. Zero messy cartoon halftone blob.
+ * Sample the user's hand-drawn `by107 (>w<)` signature doodle (`/assets/by107-sig.png`)
+ * into TOTAL_GRAINS (4,032) super-crisp stroke points, sorted left-to-right to match
+ * the silk strands so the wave sweeps smoothly into the exact hand-drawn signature.
+ */
+export function loadEasterSignature(onReady?: () => void): void {
+  if (typeof window === "undefined" || cachedSignaturePoints) return;
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const res = 264; // 2x supersampling of 132x132 source for ultra-smooth strokes
+    const canvas = document.createElement("canvas");
+    canvas.width = res;
+    canvas.height = res;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, res, res);
+    ctx.drawImage(img, 0, 0, res, res);
+    const { data } = ctx.getImageData(0, 0, res, res);
+
+    const rawPts: Array<{ x: number; y: number; lum: number; face: boolean }> = [];
+    let minX = res;
+    let maxX = 0;
+    let minY = res;
+    let maxY = 0;
+
+    for (let y = 0; y < res; y++) {
+      for (let x = 0; x < res; x++) {
+        const idx = (y * res + x) * 4;
+        const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+        if (lum >= 158) continue;
+
+        const u = x / res;
+        const v = y / res;
+        // Inner `>w<` face expression region inside the cat-head loop
+        const isRightEye = u >= 0.445 && u <= 0.568 && v >= 0.485 && v <= 0.62;
+        const isLeftEye = u >= 0.326 && u <= 0.435 && v >= 0.5 && v <= 0.625;
+        const isMouth = u >= 0.328 && u <= 0.495 && v >= 0.63 && v <= 0.745;
+        const isFace = isRightEye || isLeftEye || isMouth;
+
+        rawPts.push({ x, y, lum, face: isFace });
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+
+    if (rawPts.length < 100) return;
+
+    const rand = mulberry32(10777);
+    // Deterministic Fisher-Yates shuffle to sample evenly across every stroke
+    for (let i = rawPts.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = rawPts[i];
+      rawPts[i] = rawPts[j];
+      rawPts[j] = tmp;
+    }
+
+    const cx = (minX + maxX) * 0.5;
+    const cy = (minY + maxY) * 0.5;
+    const halfSpan = Math.max(maxX - minX, maxY - minY) * 0.52;
+
+    // Pick TOTAL_GRAINS points with subtle sub-pixel jitter so strokes look silky, never pixelated
+    const sampled: SignaturePoint[] = new Array(TOTAL_GRAINS);
+    for (let i = 0; i < TOTAL_GRAINS; i++) {
+      const p = rawPts[i % rawPts.length];
+      const nx = ((p.x - cx) / halfSpan) * 0.96 + (rand() - 0.5) * 0.008;
+      const ny = ((p.y - cy) / halfSpan) * 0.96 + (rand() - 0.5) * 0.008;
+      const nz = Math.sin(nx * 2.4) * 0.1 + (rand() - 0.5) * 0.05;
+      sampled[i] = {
+        x: nx,
+        y: ny,
+        z: nz,
+        accent: p.face && p.lum < 115,
+        core: p.lum < 85,
+      };
+    }
+
+    // Sort left-to-right so particles stream coherently from the horizontal silk wave
+    sampled.sort((a, b) => {
+      const bx = Math.round(a.x * 28) - Math.round(b.x * 28);
+      if (bx !== 0) return bx;
+      return a.y - b.y;
+    });
+
+    cachedSignaturePoints = sampled;
+    onReady?.();
+  };
+  img.src = "/assets/by107-sig.png";
+}
+
+/**
+ * Evaluate minimalist fallback contour only if image hasn't finished decoding yet.
  */
 interface Pt2 {
   x: number;
@@ -134,8 +236,9 @@ function sampleCatCurve(t01: number): Pt2 {
 export function evaluateManifoldTarget(
   mode: SilkMode,
   m: GrainMeta,
+  index: number,
   t: number,
-  out: { x: number; y: number; z: number; alphaBoost: number; forceAccent: boolean },
+  out: { x: number; y: number; z: number; alphaBoost: number; forceAccent: boolean; forceDeep: boolean },
 ): void {
   const u = m.u; // 0..1 across strands
   const v = m.v; // 0..1 along strand
@@ -144,6 +247,7 @@ export function evaluateManifoldTarget(
 
   out.alphaBoost = 1;
   out.forceAccent = false;
+  out.forceDeep = false;
 
   if (mode === "home") {
     // Sweeping full-gallery 3D folded architectural silk wave (inspired by fine-art stippled light)
@@ -293,7 +397,20 @@ export function evaluateManifoldTarget(
     return;
   }
 
-  // EASTER EGG: Sleek minimalist one-line architectural cat silhouette + 2 cobalt eyes
+  // EASTER EGG: User's hand-drawn `by107 (>w<)` signature doodle sampled directly from PNG
+  if (cachedSignaturePoints && cachedSignaturePoints.length === TOTAL_GRAINS) {
+    const sp = cachedSignaturePoints[index];
+    const breathe = Math.sin(t * 1.5 + m.phase) * 0.004;
+    out.x = sp.x + breathe;
+    out.y = sp.y + Math.cos(t * 1.2 + sp.x * 3.0) * 0.006;
+    out.z = sp.z + Math.sin(t * 1.1 + sp.x * 2.5) * 0.05;
+    out.alphaBoost = sp.accent ? 1.45 : sp.core ? 1.28 : 0.86;
+    out.forceAccent = sp.accent;
+    out.forceDeep = sp.core && !sp.accent;
+    return;
+  }
+
+  // Fallback minimalist contour before image decodes
   const idxRatio = u * 0.999;
   if (idxRatio > 0.96) {
     // Two crisp luminous cobalt eyes + tiny whiskers

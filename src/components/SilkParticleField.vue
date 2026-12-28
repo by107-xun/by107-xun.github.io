@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   createGrainMetadata,
   evaluateManifoldTarget,
+  loadEasterSignature,
   STEPS,
   STRANDS,
   TOTAL_GRAINS,
@@ -70,9 +71,9 @@ function syncColorsFromCss() {
 }
 
 function initParticles() {
-  const out = { x: 0, y: 0, z: 0, alphaBoost: 1, forceAccent: false };
+  const out = { x: 0, y: 0, z: 0, alphaBoost: 1, forceAccent: false, forceDeep: false };
   for (let i = 0; i < TOTAL_GRAINS; i++) {
-    evaluateManifoldTarget(props.mode, meta[i], 0, out);
+    evaluateManifoldTarget(props.mode, meta[i], i, 0, out);
     if (reducedMotion) {
       px[i] = out.x;
       py[i] = out.y;
@@ -133,7 +134,7 @@ function onPointerLeave() {
   ptrNormY = 0;
 }
 
-const evalOut = { x: 0, y: 0, z: 0, alphaBoost: 1, forceAccent: false };
+const evalOut = { x: 0, y: 0, z: 0, alphaBoost: 1, forceAccent: false, forceDeep: false };
 
 function renderFrame(nowMs: number) {
   const canvas = canvasRef.value;
@@ -198,7 +199,7 @@ function renderFrame(nowMs: number) {
 
   for (let i = 0; i < TOTAL_GRAINS; i++) {
     const m = meta[i];
-    evaluateManifoldTarget(props.mode, m, simTime, evalOut);
+    evaluateManifoldTarget(props.mode, m, i, simTime, evalOut);
 
     if (reducedMotion) {
       px[i] = evalOut.x;
@@ -280,20 +281,22 @@ function renderFrame(nowMs: number) {
     const nearCursorBoost =
       ptrActive && Math.hypot(sx - ptrPxX, sy - ptrPxY) < 95 ? 1.32 : 1.0;
 
-    projA[i] = Math.min(0.92, baseOpacity * depthShade * evalOut.alphaBoost * headerProtect * nearCursorBoost);
-    projSize[i] = m.size * persp;
-    projTone[i] = evalOut.forceAccent ? 2 : m.tone;
+    projA[i] = Math.min(0.96, baseOpacity * depthShade * evalOut.alphaBoost * headerProtect * nearCursorBoost);
+    projSize[i] = (props.mode === "easter-cat" ? Math.max(1.35, m.size * 1.25) : m.size) * persp;
+    projTone[i] = evalOut.forceAccent ? 2 : evalOut.forceDeep ? 0 : m.tone;
   }
 
-  // 1. Whisper-thin translucent silk contour filaments on every 6th strand (zero visual noise, pure elegance)
-  if (props.mode !== "work-detail" && props.mode !== "essays-read" && burstEnergy < 0.35) {
-    const lineAlpha =
-      props.mode === "easter-cat"
-        ? isDark ? 0.18 : 0.16
-        : isDark ? 0.068 : 0.072;
+  // 1. Whisper-thin translucent silk contour filaments on every 6th strand (disabled on signature doodle for razor clarity)
+  if (
+    props.mode !== "work-detail" &&
+    props.mode !== "essays-read" &&
+    props.mode !== "easter-cat" &&
+    burstEnergy < 0.35
+  ) {
+    const lineAlpha = isDark ? 0.068 : 0.072;
     ctx.lineWidth = 0.75;
     ctx.strokeStyle = `rgba(${colors.mid}, ${lineAlpha})`;
-    const stride = props.mode === "easter-cat" ? 7 : 6;
+    const stride = 6;
     for (let s = 0; s < STRANDS; s += stride) {
       const base = s * STEPS;
       ctx.beginPath();
@@ -379,6 +382,11 @@ onMounted(() => {
   resizeCanvas();
   syncColorsFromCss();
   initParticles();
+  loadEasterSignature(() => {
+    if (reducedMotion && props.mode === "easter-cat") {
+      renderFrame(performance.now());
+    }
+  });
 
   window.addEventListener("resize", resizeCanvas);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
