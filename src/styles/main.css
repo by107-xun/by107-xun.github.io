@@ -1,3 +1,7 @@
+/* ==========================================================================
+   by107 v8.1 Base Styles — One Unbroken Continuous Canvas, Zero Box Clutter
+   ========================================================================== */
+
 *,
 *::before,
 *::after {
@@ -9,23 +13,26 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: var(--bg);
+  background-color: var(--ground);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  transition: background-color 0.32s var(--ease-morph), color 0.32s var(--ease-morph);
 }
 
-body.laser-mode,
-body.laser-mode a,
-body.laser-mode button {
-  cursor: none;
+#app {
+  position: relative;
+  min-height: 100vh;
 }
 
 ::selection {
-  background: var(--crimson);
-  color: #f0efe9;
+  background: var(--accent);
+  color: #ffffff;
 }
 
 a {
@@ -34,14 +41,19 @@ a {
 }
 
 button {
-  font-family: inherit;
+  font: inherit;
   color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
   cursor: pointer;
 }
 
-:focus-visible {
-  outline: 2px solid var(--crimson);
-  outline-offset: 2px;
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 .mono {
@@ -49,170 +61,91 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-.display {
+.display-num {
   font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Sharp chamfered / tactical action button */
-.tac-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 16px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  transition:
-    background-color 0.16s ease,
-    color 0.16s ease,
-    border-color 0.16s ease,
-    transform 0.22s var(--ease-overshoot);
-}
-
-.tac-btn:hover {
-  background: var(--contrast);
-  color: var(--contrast-ink);
-  border-color: var(--contrast);
-  transform: translate(-2px, -2px) scale(1.02);
-}
-
-.tac-btn:active {
-  transform: translate(0, 0);
-}
-
-.tac-btn.accent {
-  background: var(--crimson);
-  color: #f0efe9;
-  border-color: var(--crimson);
-}
-
-.tac-btn.accent:hover {
-  background: var(--contrast);
-  color: var(--contrast-ink);
-  border-color: var(--contrast);
-}
-
-.tac-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Editorial prose inside Essays & Ramblings */
-.prose {
-  font-size: 15.5px;
-  line-height: 1.88;
-  color: var(--ink-secondary);
-}
-
-.prose h2,
-.prose h3,
-.prose h4 {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  color: var(--ink);
-  margin: 1.8em 0 0.65em;
-  line-height: 1.35;
-}
-
-.prose h2 {
-  font-size: 1.24rem;
-  padding-left: 10px;
-  border-left: 3px solid var(--crimson);
-}
-
-.prose h3 {
-  font-size: 1.08rem;
-}
-
+/* Shared editorial prose rules (Essays & Ramblings) */
 .prose p {
-  margin: 0 0 1.2em;
+  margin: 0 0 1.25em;
 }
 
 .prose p:last-child {
   margin-bottom: 0;
 }
 
-.prose strong {
-  color: var(--ink);
+.prose h2 {
+  font-family: var(--font-sans);
+  font-size: 1.2rem;
   font-weight: 700;
-}
-
-.prose a {
+  letter-spacing: -0.01em;
   color: var(--ink);
-  border-bottom: 1.5px solid var(--crimson);
+  margin: 2.2em 0 0.75em;
 }
 
-.prose a:hover {
-  background: var(--crimson);
-  color: #f0efe9;
-}
-
-.prose ul,
-.prose ol {
-  margin: 0 0 1.25em;
-  padding-left: 1.3em;
-}
-
-.prose li {
-  margin-bottom: 0.4em;
+.prose h3 {
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 1.75em 0 0.55em;
 }
 
 .prose blockquote {
-  margin: 1.4em 0;
-  padding: 12px 16px;
-  border-left: 3px solid var(--hazard);
-  background: var(--bg-alt);
-  color: var(--ink);
+  margin: 1.5em 0;
+  padding: 0.15em 0 0.15em 1.25em;
+  border-left: 2px solid var(--accent);
+  color: var(--ink-secondary);
 }
 
 .prose code {
   font-family: var(--font-mono);
   font-size: 0.86em;
-  padding: 2px 6px;
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-  color: var(--ink);
+  padding: 0.12em 0.4em;
+  background: var(--surface-hover);
+  border-radius: 2px;
 }
 
-.prose pre {
-  margin: 1.4em 0;
-  padding: 16px;
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--crimson);
-  overflow-x: auto;
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.16s ease;
 }
 
-.prose pre code {
-  padding: 0;
-  border: 0;
+.prose a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.25em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin-bottom: 0.45em;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
   background: transparent;
-  font-size: 13px;
-  line-height: 1.65;
 }
 
-/* Staggered entry animation for tactical views */
-@keyframes tacReveal {
-  0% {
-    opacity: 0;
-    transform: translate3d(24px, 4px, 0) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+::-webkit-scrollbar-thumb {
+  background: var(--ink-faint);
+  border-radius: 3px;
 }
 
-.stagger-in {
-  animation: tacReveal 0.34s var(--ease-overshoot) both;
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -222,5 +155,6 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

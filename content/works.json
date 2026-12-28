@@ -1,13 +1,13 @@
 [
   {
     "id": "partita",
-    "code": "OP-01",
+    "code": "01",
     "featured": true,
-    "name": "PARTITA",
+    "name": "Partita",
     "subtitle": "本地优先的多端个人 AI 桌宠",
-    "status": "ACTIVE",
+    "status": "持续维护",
     "year": "2026",
-    "description": "跑在电脑、桌面副屏、手机与手表上的个人智能体。注意力网关、长期记忆与事件融合、双通道 GUI 执行、MCP 上下文暴露，支持 .iki / Sprite / Live2D / VRM / MMD 多渲染舞台。",
+    "description": "跑在电脑、桌面副屏、手机与手表上的个人智能体。打通注意力网关、长期记忆与事件融合、双通道 GUI 执行与 MCP 上下文暴露，支持多套 2D / 3D 渲染舞台。",
     "highlights": [
       "Tauri + Vue 3",
       "Local Brain & MCP",
@@ -18,27 +18,27 @@
     "images": [
       {
         "src": "/assets/works/partita-arch.png",
-        "caption": "FIG.01 // SYSTEM ARCHITECTURE"
+        "caption": "01 · 系统架构"
       },
       {
         "src": "/assets/works/partita-embodiment.png",
-        "caption": "FIG.02 // EMBODIMENT STAGE"
+        "caption": "02 · 多端具身舞台"
       },
       {
         "src": "/assets/works/partita-modular.png",
-        "caption": "FIG.03 // MODULAR ENGINEERING"
+        "caption": "03 · 模块化工程"
       }
     ]
   },
   {
     "id": "by107-iki",
-    "code": "OP-02",
+    "code": "02",
     "featured": false,
-    "name": "BY107.IKI",
+    "name": "by107.iki",
     "subtitle": "开源 2D 骨骼形象与伴宠黑猫",
-    "status": "IN_PROGRESS",
+    "status": "打磨中",
     "year": "2026",
-    "description": "面向开源 2D 骨骼管线制作的冬装角色与动作资源，附带一只独立摇尾巴的小黑猫。",
+    "description": "面向开源 2D 骨骼管线制作的冬装角色与动作资源，附带一只圆滚滚的小黑猫。",
     "highlights": [
       "Open 2D Rig",
       "Companion Cat",
@@ -49,16 +49,16 @@
   },
   {
     "id": "by107-site",
-    "code": "OP-03",
+    "code": "03",
     "featured": false,
-    "name": "BY107.GITHUB.IO",
-    "subtitle": "当前终端页面",
-    "status": "ONLINE",
+    "name": "by107.github.io",
+    "subtitle": "连续空间个人主页与粒子实验",
+    "status": "在线",
     "year": "2026",
-    "description": "Markdown 驱动的个人站点。纯静态构建，推代码即自动部署。",
+    "description": "Markdown 驱动的个人自留地。无卡片单一画布、实时物理粒子聚散与纯静态自动部署。",
     "highlights": [
       "Vite + Vue 3",
-      "Markdown",
+      "Canvas 2.5D Particles",
       "GitHub Pages"
     ],
     "repoUrl": "https://github.com/by107-xun/by107-xun.github.io",

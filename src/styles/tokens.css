@@ -1,102 +1,63 @@
+/* ==========================================================================
+   by107 v8.1 Design Tokens — Porcelain Mist & Architectural Slate-Cobalt
+   90%+ calm mineral surfaces · Deep Prussian ink · ≤3% electric cobalt focus
+   ========================================================================== */
+
 :root,
-[data-theme="dark"] {
-  /* P5R x Arknights Dark Tactical */
-  --bg: #0d0e10;
-  --bg-alt: #131519;
-  --surface: #17191e;
-  --surface-solid: #17191e;
-  --surface-hover: #1e2128;
-  --drawer-bg: rgba(18, 20, 26, 0.94);
-  --contrast: #f0efe9;
-  --contrast-ink: #0d0e10;
-  --ink: #f0efe9;
-  --ink-secondary: #c2c5cc;
-  --ink-dim: #7c8089;
+:root[data-theme="light"] {
+  --ground: #eceff3;
+  --plane: #dde4ee;
+  --plane-edge: rgba(21, 29, 40, 0.08);
+  --surface-hover: rgba(21, 29, 40, 0.042);
+  --surface-active: rgba(28, 91, 255, 0.075);
 
-  --crimson: #e61e2a;
-  --crimson-soft: rgba(230, 30, 42, 0.14);
-  --accent: #e61e2a;
-  --accent-soft: rgba(230, 30, 42, 0.14);
-  --accent-ink: #f0efe9;
-  --accent-edge: #f0efe9;
-  --hazard: #f0c808;
-  --hazard-soft: rgba(240, 200, 8, 0.14);
+  --ink: #151d28;
+  --ink-secondary: #344154;
+  --ink-muted: #617084;
+  --ink-faint: rgba(21, 29, 40, 0.14);
 
-  --line: rgba(240, 239, 233, 0.14);
-  --line-strong: rgba(240, 239, 233, 0.36);
-  --grid-color: rgba(240, 239, 233, 0.042);
-  --watermark: rgba(240, 239, 233, 0.04);
-  --shadow-soft: 0 18px 42px rgba(0, 0, 0, 0.48);
-  --shadow-hard: 6px 6px 0 rgba(0, 0, 0, 0.58);
-  --shadow-accent: 6px 6px 0 #e61e2a;
+  --accent: #1c5bff;
+  --accent-soft: rgba(28, 91, 255, 0.16);
+  --accent-mist: #78a6ff;
 
-  /* Transition & PV surface palette */
-  --cut-primary: #e61e2a;
-  --cut-secondary: #f0efe9;
-  --cut-deep: #0d0e10;
-  --cut-ink: #f0efe9;
-  --cut-pip: #f0c808;
+  --particle-ink: #131b26;
+  --particle-soft: #8595aa;
+  --particle-accent: #1c5bff;
 
-  /* Center monolith */
-  --mono-bg: #e61e2a;
-  --mono-bg-hot: #f0efe9;
-  --mono-dot: rgba(13, 14, 16, 0.32);
-  --mono-code: rgba(240, 239, 233, 0.24);
-  --mono-ink: #f0efe9;
+  --rule: rgba(21, 29, 40, 0.11);
+  --rule-strong: rgba(21, 29, 40, 0.24);
 
-  --font-display: "Barlow Condensed", "Noto Sans SC", sans-serif;
-  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-  --font-serif: "Noto Serif SC", Georgia, serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+  --font-display: "Barlow Condensed", "Noto Sans SC", -apple-system, sans-serif;
+  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Fluid spring-like curves: snappy intent, smooth deceleration */
+  --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-overshoot: cubic-bezier(0.22, 1.28, 0.36, 1);
-  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
-  --ease-cut: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
-[data-theme="light"] {
-  /* Luminous Cobalt-Cyan Ice Architecture */
-  --bg: #eef5ff;
-  --bg-alt: #e0ecff;
-  --surface: rgba(255, 255, 255, 0.92);
-  --surface-solid: #ffffff;
-  --surface-hover: #ffffff;
-  --drawer-bg: rgba(246, 250, 255, 0.95);
-  --contrast: #061838;
-  --contrast-ink: #f2f8ff;
-  --ink: #071633;
-  --ink-secondary: #28416e;
-  --ink-dim: #5471a3;
+:root[data-theme="dark"] {
+  --ground: #0f141c;
+  --plane: #16202f;
+  --plane-edge: rgba(231, 238, 246, 0.08);
+  --surface-hover: rgba(231, 238, 246, 0.055);
+  --surface-active: rgba(82, 142, 255, 0.13);
 
-  --crimson: #0057ff;
-  --crimson-soft: rgba(0, 87, 255, 0.11);
-  --accent: #0057ff;
-  --accent-soft: rgba(0, 87, 255, 0.11);
-  --accent-ink: #f4f9ff;
-  --accent-edge: #00d8ff;
-  --hazard: #00c4ff;
-  --hazard-soft: rgba(0, 196, 255, 0.16);
+  --ink: #e7eef6;
+  --ink-secondary: #c6d3e3;
+  --ink-muted: #96a7be;
+  --ink-faint: rgba(231, 238, 246, 0.16);
 
-  --line: rgba(0, 87, 255, 0.16);
-  --line-strong: rgba(0, 87, 255, 0.42);
-  --grid-color: rgba(0, 87, 255, 0.06);
-  --watermark: rgba(0, 87, 255, 0.065);
-  --shadow-soft: 0 16px 38px rgba(6, 24, 56, 0.12);
-  --shadow-hard: 6px 6px 0 rgba(0, 196, 255, 0.42);
-  --shadow-accent: 6px 6px 0 #00d8ff;
+  --accent: #528eff;
+  --accent-soft: rgba(82, 142, 255, 0.22);
+  --accent-mist: #2f5fb8;
 
-  /* P3R Crystalline Cobalt / Aqua / Deep Navy Cut-Ins */
-  --cut-primary: #00e0ff;
-  --cut-secondary: #ffffff;
-  --cut-deep: #0038b8;
-  --cut-ink: #f4f9ff;
-  --cut-pip: #6ff4ff;
+  --particle-ink: #dde7f4;
+  --particle-soft: #637794;
+  --particle-accent: #528eff;
 
-  /* P3R Glass-Cobalt Center Monolith */
-  --mono-bg: linear-gradient(145deg, #0057ff 0%, #0033b3 58%, #071f66 100%);
-  --mono-bg-hot: linear-gradient(145deg, #00c8ff 0%, #0057ff 100%);
-  --mono-dot: rgba(111, 244, 255, 0.28);
-  --mono-code: rgba(180, 240, 255, 0.24);
-  --mono-ink: #f4f9ff;
+  --rule: rgba(231, 238, 246, 0.1);
+  --rule-strong: rgba(231, 238, 246, 0.24);
 }
