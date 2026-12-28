@@ -31,9 +31,9 @@ function runSequence() {
   };
   requestAnimationFrame(tickCount);
 
-  timers.push(window.setTimeout(() => { phase.value = "slash"; }, 220));
-  timers.push(window.setTimeout(() => { phase.value = "split"; }, 660));
-  timers.push(window.setTimeout(() => finish(), 1020));
+  timers.push(window.setTimeout(() => { phase.value = "slash"; }, 230));
+  timers.push(window.setTimeout(() => { phase.value = "split"; }, 690));
+  timers.push(window.setTimeout(() => finish(), 1060));
 }
 
 onMounted(() => {
@@ -54,16 +54,25 @@ onBeforeUnmount(() => {
     title="点击跳过"
     @click="finish"
   >
-    <div class="pv-half pv-top" />
-    <div class="pv-half pv-bottom" />
+    <div class="pv-half pv-top">
+      <div class="pv-halftone" />
+    </div>
+    <div class="pv-half pv-bottom">
+      <div class="pv-hazard-tape" />
+    </div>
 
-    <div class="pv-blade" aria-hidden="true" />
+    <div class="pv-slash-white" aria-hidden="true" />
+    <div class="pv-slash-ribbon" aria-hidden="true" />
 
     <div class="pv-center">
       <div class="pv-emblem-wrap">
-        <By107Emblem :size="56" />
+        <By107Emblem :size="64" />
       </div>
-      <div class="pv-meta mono">INDEX // {{ counter }}</div>
+      <div class="pv-meta mono">
+        <span>TERM // {{ counter }}</span>
+        <span class="pv-pip" />
+        <span>SYNC</span>
+      </div>
       <div class="pv-word display">BY107</div>
       <div class="pv-rule" />
     </div>
@@ -88,40 +97,78 @@ onBeforeUnmount(() => {
   right: 0;
   height: 50.5%;
   background: var(--cut-deep);
-  transition: transform 0.36s var(--ease-cut);
+  transition: transform 0.44s var(--ease-cut);
+  overflow: hidden;
 }
 
 .pv-top {
   top: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .pv-bottom {
   bottom: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pv-halftone {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 14px 14px;
+  opacity: 0.48;
+}
+
+.pv-hazard-tape {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--cut-pip),
+    var(--cut-pip) 10px,
+    transparent 10px,
+    transparent 20px
+  );
+  opacity: 0.78;
 }
 
 .phase-split .pv-top { transform: translateY(-102%); }
 .phase-split .pv-bottom { transform: translateY(102%); }
 
-.pv-blade {
+.pv-slash-white,
+.pv-slash-ribbon {
   position: absolute;
   top: 50%;
-  left: -10%;
-  width: 120%;
-  height: 2px;
-  background: var(--cut-primary);
-  transform: translateY(-50%) scaleX(0);
+  left: -15%;
+  width: 130%;
+  transform: translateY(-50%) skewY(-6deg) scaleX(0);
   transform-origin: left center;
-  transition: transform 0.28s var(--ease-snap), opacity 0.2s ease;
 }
 
-.phase-slash .pv-blade {
-  transform: translateY(-50%) scaleX(1);
+.pv-slash-white {
+  height: 142px;
+  background: var(--cut-secondary);
+  opacity: 0.92;
+  transition: transform 0.34s var(--ease-snap), opacity 0.24s ease;
 }
 
-.phase-split .pv-blade {
-  transform: translateY(-50%) scaleX(0);
+.pv-slash-ribbon {
+  height: 116px;
+  background: var(--cut-primary);
+  transition: transform 0.36s var(--ease-snap) 45ms, opacity 0.24s ease;
+}
+
+.phase-slash .pv-slash-white,
+.phase-slash .pv-slash-ribbon {
+  transform: translateY(-50%) skewY(-6deg) scaleX(1);
+}
+
+.phase-split .pv-slash-white,
+.phase-split .pv-slash-ribbon {
+  transform: translateY(-50%) skewY(-6deg) scaleX(0);
   transform-origin: right center;
   opacity: 0;
 }
@@ -135,43 +182,54 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 8px;
   color: var(--cut-ink);
-  transition: opacity 0.18s ease, transform 0.26s var(--ease-snap);
+  transition: opacity 0.22s ease, transform 0.3s var(--ease-snap);
 }
 
 .pv-emblem-wrap {
   color: var(--cut-ink);
-  transform: scale(0.86);
-  transition: transform 0.32s var(--ease-overshoot);
+  transform: scale(0.85) rotate(-15deg);
+  transition: transform 0.42s var(--ease-snap);
 }
 
 .phase-slash .pv-emblem-wrap {
-  transform: scale(1);
+  transform: scale(1) rotate(0deg);
 }
 
 .phase-split .pv-center {
   opacity: 0;
-  transform: scale(1.05);
+  transform: scale(1.08);
 }
 
 .pv-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 11px;
-  letter-spacing: 0.28em;
-  color: var(--cut-pip);
+  letter-spacing: 0.26em;
+  opacity: 0.85;
+}
+
+.pv-pip {
+  width: 6px;
+  height: 6px;
+  background: var(--cut-pip);
 }
 
 .pv-word {
-  font-size: clamp(3.8rem, 11vw, 7.6rem);
+  font-size: clamp(4.2rem, 13vw, 8.8rem);
   font-weight: 800;
   line-height: 0.86;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  transform: skewX(-8deg);
+  text-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
 }
 
 .pv-rule {
-  width: 140px;
+  width: 196px;
   height: 2px;
-  background: var(--cut-primary);
+  background: var(--cut-ink);
   transform: scaleX(0.18);
-  transition: transform 0.32s var(--ease-overshoot);
+  transition: transform 0.4s var(--ease-snap);
 }
 
 .phase-slash .pv-rule {
@@ -180,11 +238,16 @@ onBeforeUnmount(() => {
 
 .pv-skip {
   position: absolute;
-  right: 22px;
-  bottom: 18px;
-  font-size: 10px;
+  right: 24px;
+  bottom: 20px;
+  font-size: 10.5px;
   letter-spacing: 0.2em;
   color: var(--cut-ink);
-  opacity: 0.48;
+  opacity: 0.52;
+  transition: opacity 0.2s ease;
+}
+
+.phase-split .pv-skip {
+  opacity: 0;
 }
 </style>

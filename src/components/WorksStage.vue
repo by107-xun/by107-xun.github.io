@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="works-stage" @pointermove="onPointer" @click.self="drawerOpen = false">
-    <!-- PLANE 0 (0.15x Parallax): Clean architectural contour lines & whisper watermark -->
+    <!-- PLANE 0 (0.15x Parallax): Topographic contour lines + subtle radar scan sweep -->
     <div
       class="plane-far"
       :style="{
@@ -99,15 +99,18 @@ onBeforeUnmount(() => {
         <circle cx="340" cy="480" r="220" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 10" />
         <circle cx="960" cy="440" r="170" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 8" />
       </svg>
-      <div class="far-word display">WORKS</div>
+      <div class="far-word display">OPERATIONS</div>
     </div>
+
+    <div class="radar-sweep" aria-hidden="true" />
 
     <!-- Header -->
     <header class="works-header stagger-in">
       <div class="wh-kicker mono">{{ scrambledCoord }}</div>
       <div class="wh-title-row">
         <h1 class="wh-title">作品</h1>
-        <span class="wh-hint mono">← / → 切换 · 点击节点查看详情</span>
+        <span class="wh-hazard" aria-hidden="true" />
+        <span class="wh-hint mono">← / → 切换 · 点击节点查看简报</span>
       </div>
     </header>
 
@@ -121,6 +124,13 @@ onBeforeUnmount(() => {
       <!-- Hairline full-bleed stage rail -->
       <div class="mainline-rail" aria-hidden="true" />
       <div class="mainline-glow" :style="{ width: `${walkerLeft}%` }" aria-hidden="true" />
+
+      <!-- Rotating tactical double-diamond lock reticle tracking the active node -->
+      <div
+        class="lock-reticle"
+        :style="{ left: `${walkerLeft}%` }"
+        aria-hidden="true"
+      />
 
       <!-- Minimal Chamfered Stage Nodes -->
       <button
@@ -284,9 +294,69 @@ onBeforeUnmount(() => {
 .works-stage {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - 52px);
   overflow: hidden;
-  padding-top: 52px;
+}
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--crimson-soft) 48.8%,
+    var(--crimson) 50%,
+    transparent 50.3%
+  );
+  opacity: 0.26;
+  transform: translateX(-60%);
+  animation: sweepPass 8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes sweepPass {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(120%); }
+}
+
+.wh-hazard {
+  width: 68px;
+  height: 7px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hazard),
+    var(--hazard) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.lock-reticle {
+  position: absolute;
+  top: 54%;
+  width: 74px;
+  height: 74px;
+  margin-left: -37px;
+  margin-top: -78px;
+  border: 1.5px solid var(--crimson);
+  pointer-events: none;
+  z-index: 4;
+  transition: left 0.48s var(--ease-overshoot);
+  animation: reticleSpin 12s linear infinite;
+}
+
+.lock-reticle::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed var(--hazard);
+  opacity: 0.85;
+}
+
+@keyframes reticleSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .plane-far {
@@ -452,11 +522,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  min-width: 148px;
+  min-width: 152px;
   padding: 9px 14px;
   border: 1px solid var(--line-strong);
   background: var(--surface-solid);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-hard);
   text-align: left;
   transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
@@ -554,11 +624,12 @@ onBeforeUnmount(() => {
   position: fixed;
   top: 52px;
   right: 0;
-  bottom: 26px;
+  bottom: 28px;
   z-index: 35;
   width: min(464px, 94vw);
   background: var(--drawer-bg);
   border-left: 1px solid var(--line-strong);
+  border-top: 4px solid var(--crimson);
   backdrop-filter: blur(16px);
   display: flex;
   flex-direction: column;

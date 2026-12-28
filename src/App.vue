@@ -13,9 +13,9 @@ import WorksStage from "./components/WorksStage.vue";
 import { ESSAYS, NOW_PROFILE, RAMBLING_MOODS, RAMBLINGS, WORKS } from "./lib/content";
 import { playShutterSlash, playTacticalClick } from "./lib/sound";
 
-const THEME_KEY = "by107.theme.v6";
+const THEME_KEY = "by107.theme.v7";
 const PAT_KEY = "by107.catPats.v1";
-const PV_SEEN_KEY = "by107.pvSeen.v6";
+const PV_SEEN_KEY = "by107.pvSeen.v7";
 
 const STAGE_META: Record<
   StageId,
@@ -27,11 +27,11 @@ const STAGE_META: Record<
     sfx: "liquid" | "clock" | "zebra" | "snap";
   }
 > = {
-  lobby: { code: "00 // MAIN", label: "BY107", watermark: "BY107", morph: "slice", sfx: "liquid" },
-  ramblings: { code: "01 // RAMBLINGS", label: "RAMBLINGS", watermark: "01", morph: "aperture", sfx: "liquid" },
-  works: { code: "02 // WORKS", label: "WORKS", watermark: "02", morph: "diamond", sfx: "clock" },
-  essays: { code: "03 // ESSAYS", label: "ESSAYS", watermark: "03", morph: "folio", sfx: "zebra" },
-  now: { code: "04 // NOW", label: "NOW", watermark: "04", morph: "iris", sfx: "snap" },
+  lobby: { code: "STAGE // 00", label: "MAIN", watermark: "BY107", morph: "starburst", sfx: "liquid" },
+  ramblings: { code: "STAGE // 01", label: "RAMBLINGS", watermark: "01", morph: "aperture", sfx: "liquid" },
+  works: { code: "STAGE // 02", label: "OPERATIONS", watermark: "02", morph: "diamond", sfx: "clock" },
+  essays: { code: "STAGE // 03", label: "ARCHIVES", watermark: "03", morph: "folio", sfx: "zebra" },
+  now: { code: "STAGE // 04", label: "STATUS", watermark: "04", morph: "iris", sfx: "snap" },
 };
 
 const theme = ref<ThemeMode>(loadTheme());
@@ -42,7 +42,7 @@ const patCount = ref(loadPatCount());
 const showPv = ref(shouldShowPv());
 const pvKey = ref(0);
 
-// Fast asymmetric spatial transition state
+// Fast asymmetric Match-Cut + 3D perspective camera choreography
 const morphActive = ref(false);
 const morphKind = ref<MorphKind>("diamond");
 const morphOrigin = ref({ x: 50, y: 50 });
@@ -104,12 +104,12 @@ function applyTheme(next: ThemeMode) {
   theme.value = next;
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "light" ? "#F3F5F8" : "#0D0E11");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#0D0E10" : "#EEF5FF");
   try { localStorage.setItem(THEME_KEY, next); } catch { /* noop */ }
 }
 
 function toggleTheme() {
-  applyTheme(theme.value === "light" ? "dark" : "light");
+  applyTheme(theme.value === "dark" ? "light" : "dark");
   playTacticalClick(theme.value === "light" ? 860 : 620);
 }
 
@@ -157,18 +157,19 @@ function navigateTo(next: StageId, ev?: MouseEvent) {
   window.clearTimeout(midTimer);
   window.clearTimeout(endTimer);
 
+  // Snappy game-grade asymmetric timing (220ms cut / 560ms total)
   midTimer = window.setTimeout(() => {
     activeStage.value = next;
     hoverWatermark.value = "";
     window.scrollTo({ top: 0 });
     history.replaceState(null, "", next === "lobby" ? "#top" : `#${next}`);
     cameraPhase.value = "in";
-  }, 210);
+  }, 220);
 
   endTimer = window.setTimeout(() => {
     morphActive.value = false;
     cameraPhase.value = "idle";
-  }, 540);
+  }, 560);
 }
 
 function incrementPat() {
@@ -232,6 +233,7 @@ onBeforeUnmount(() => {
       :ramblings="RAMBLINGS"
       :works="WORKS"
       :essays="ESSAYS"
+      :theme="theme"
       @navigate="navigateTo"
       @hover-stage="hoverWatermark = $event"
     />
@@ -263,7 +265,7 @@ onBeforeUnmount(() => {
 
   <footer class="hud-bottom mono">
     <span>BY107 // {{ STAGE_META[activeStage].code }}</span>
-    <span class="hud-keys">0-4 切换 · ↑↓ 选单 · L 逗猫</span>
+    <span class="hud-keys">KEYS: 0-4 切换 · ↑↓ 选单 · L 逗猫</span>
   </footer>
 
   <MatchCutTransition
@@ -300,6 +302,7 @@ onBeforeUnmount(() => {
 .terminal-main {
   position: relative;
   z-index: 2;
+  padding-top: 52px;
   transform-origin: center center;
   will-change: transform, opacity;
 }
@@ -307,19 +310,19 @@ onBeforeUnmount(() => {
 /* Asymmetric exit: clean 130ms compression, zero overshoot */
 .terminal-main.cam-out {
   transition: transform 0.13s var(--ease-exit), opacity 0.11s ease;
-  transform: perspective(1400px) rotateY(-4.5deg) scale(0.965);
-  opacity: 0.35;
+  transform: perspective(1400px) rotateY(-5deg) scale(0.96);
+  opacity: 0.42;
 }
 
-/* Asymmetric entry: 3D perspective snap flat with crisp spring settle */
+/* Asymmetric entry: 3D perspective snap flat with elastic overshoot */
 .terminal-main.cam-in {
-  animation: camSnapIn 0.34s var(--ease-overshoot) both;
+  animation: camSwingIn 0.35s var(--ease-overshoot) both;
 }
 
-@keyframes camSnapIn {
+@keyframes camSwingIn {
   0% {
-    transform: perspective(1400px) rotateY(5deg) rotateX(2deg) scale(1.03);
-    opacity: 0.4;
+    transform: perspective(1400px) rotateY(5.5deg) rotateX(2deg) scale(1.035);
+    opacity: 0.45;
   }
   100% {
     transform: perspective(1400px) rotateY(0deg) rotateX(0deg) scale(1);
@@ -333,15 +336,14 @@ onBeforeUnmount(() => {
   right: 0;
   bottom: 0;
   z-index: 50;
-  height: 26px;
-  padding: 0 20px;
+  height: 28px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 0.16em;
   color: var(--ink-dim);
 }
@@ -357,15 +359,15 @@ onBeforeUnmount(() => {
   position: fixed;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--crimson);
   transform: translate(-50%, -50%);
   animation: sparkLift 0.54s var(--ease-overshoot) forwards;
 }
 
 @keyframes sparkLift {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
-  35% { opacity: 1; transform: translate(-50%, -115%) scale(1.2); }
-  100% { opacity: 0; transform: translate(-50%, -195%) scale(0.95); }
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.65); }
+  35% { opacity: 1; transform: translate(-50%, -115%) scale(1.22); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(0.95); }
 }
 
 @media (max-width: 640px) {

@@ -2,7 +2,7 @@
 import By107Emblem from "./By107Emblem.vue";
 import type { StageId } from "./HudChrome.vue";
 
-export type MorphKind = "aperture" | "diamond" | "folio" | "iris" | "slice";
+export type MorphKind = "diamond" | "iris" | "aperture" | "folio" | "starburst";
 
 defineProps<{
   active: boolean;
@@ -17,80 +17,83 @@ defineProps<{
 
 <template>
   <div
-    class="cut-root"
+    class="mc-root"
     :class="[`kind-${kind}`, { active }]"
     :style="{ '--ox': `${originX}%`, '--oy': `${originY}%` }"
     aria-hidden="true"
   >
-    <!-- 1. HORIZONTAL APERTURE WIPE (01 碎碎念) -->
-    <template v-if="kind === 'aperture'">
-      <div class="mc-layer ap-accent" />
-      <div class="mc-layer ap-deep" />
-      <div class="cut-stamp">
-        <span class="cut-code mono">{{ code }}</span>
-        <span class="cut-title display">{{ label }}</span>
-        <span class="cut-bar" />
-      </div>
-    </template>
-
-    <!-- 2. OPTICAL DIAMOND SHUTTER (02 作品 — expands from pointer, folds cleanly into rail) -->
-    <template v-else-if="kind === 'diamond'">
-      <div class="mc-layer dm-accent" />
-      <div class="mc-layer dm-paper" />
-      <div class="mc-layer dm-deep">
-        <div class="dm-reticle">
-          <span class="dm-box outer" />
-          <span class="dm-box inner" />
+    <!-- 1. DIAMOND MATCH-CUT -->
+    <template v-if="kind === 'diamond'">
+      <div class="mc-layer mc-diamond-crimson" />
+      <div class="mc-layer mc-diamond-paper" />
+      <div class="mc-layer mc-diamond-ink">
+        <div class="mc-diamond-reticle">
+          <div class="reticle-outer" />
+          <div class="reticle-inner" />
+          <div class="mc-center-stamp">
+            <span class="mc-code mono">{{ code }}</span>
+            <span class="mc-title display">{{ label }}</span>
+          </div>
         </div>
       </div>
-      <div class="cut-stamp">
-        <span class="cut-code mono">{{ code }}</span>
-        <span class="cut-title display">{{ label }}</span>
+    </template>
+
+    <!-- 2. HORIZONTAL APERTURE MATCH-CUT -->
+    <template v-else-if="kind === 'aperture'">
+      <div class="mc-layer mc-ap-crimson" />
+      <div class="mc-layer mc-ap-ink">
+        <div class="mc-ap-halftone" />
+        <div class="mc-center-stamp">
+          <span class="mc-code mono">{{ code }}</span>
+          <span class="mc-title display">{{ label }}</span>
+          <div class="mc-ap-bar" />
+        </div>
       </div>
     </template>
 
-    <!-- 3. EDITORIAL 5-COLUMN FOLIO WIPE (03 随笔) -->
+    <!-- 3. SPLIT-FOLIO MATCH-CUT -->
     <template v-else-if="kind === 'folio'">
-      <div class="folio-grid">
-        <div v-for="i in 5" :key="i" class="folio-col" :style="{ '--ci': i - 1 }" />
-      </div>
-      <div class="cut-stamp">
-        <span class="cut-code mono">{{ code }}</span>
-        <span class="cut-title display">{{ label }}</span>
+      <div class="mc-folio-cols">
+        <div v-for="i in 5" :key="i" class="folio-col" :style="{ '--ci': i - 1 }">
+          <span v-if="i === 3" class="folio-stamp display">{{ label }}</span>
+        </div>
       </div>
     </template>
 
-    <!-- 4. CONCENTRIC IRIS APERTURE (04 此刻 — opens straight onto vinyl platter) -->
+    <!-- 4. CONCENTRIC IRIS MATCH-CUT -->
     <template v-else-if="kind === 'iris'">
-      <div class="mc-layer ir-accent" />
-      <div class="mc-layer ir-deep" />
-      <svg class="ir-rings" viewBox="0 0 360 360" fill="none">
-        <circle cx="180" cy="180" r="160" stroke="var(--cut-primary)" stroke-width="1.6" stroke-dasharray="18 10" />
-        <circle cx="180" cy="180" r="112" stroke="var(--cut-ink)" stroke-width="1" opacity="0.45" />
-      </svg>
-      <div class="cut-stamp">
-        <By107Emblem :size="44" class="cut-emblem" />
-        <span class="cut-code mono">{{ code }}</span>
-        <span class="cut-title display">{{ label }}</span>
+      <div class="mc-layer mc-iris-crimson" />
+      <div class="mc-layer mc-iris-ink">
+        <svg class="mc-iris-rings" viewBox="0 0 320 320" fill="none">
+          <circle cx="160" cy="160" r="142" stroke="var(--cut-primary)" stroke-width="1.6" stroke-dasharray="12 8" />
+          <circle cx="160" cy="160" r="106" stroke="var(--cut-ink)" stroke-width="1" opacity="0.5" />
+          <circle cx="160" cy="160" r="68" stroke="var(--cut-pip)" stroke-width="1.4" stroke-dasharray="4 6" />
+        </svg>
+        <div class="mc-center-stamp">
+          <By107Emblem :size="48" class="mc-emblem" />
+          <span class="mc-code mono">{{ code }}</span>
+          <span class="mc-title display">{{ label }}</span>
+        </div>
       </div>
     </template>
 
-    <!-- 5. CLEAN DIAGONAL BLADE RETURN (00 主屏) -->
+    <!-- 5. JAGGED STARBURST / SHARD CUT -->
     <template v-else>
-      <div class="sl-slab sl-1" />
-      <div class="sl-slab sl-2" />
-      <div class="sl-slab sl-3" />
-      <div class="cut-stamp">
-        <By107Emblem :size="46" class="cut-emblem" />
-        <span class="cut-code mono">{{ code }}</span>
-        <span class="cut-title display">{{ label }}</span>
+      <div class="mc-layer mc-star-crimson" />
+      <div class="mc-layer mc-star-paper" />
+      <div class="mc-layer mc-star-ink">
+        <div class="mc-center-stamp">
+          <By107Emblem :size="54" class="mc-emblem" />
+          <span class="mc-code mono">{{ code }}</span>
+          <span class="mc-title display">{{ label }}</span>
+        </div>
       </div>
     </template>
   </div>
 </template>
 
 <style scoped>
-.cut-root {
+.mc-root {
   position: fixed;
   inset: 0;
   z-index: 165;
@@ -99,7 +102,7 @@ defineProps<{
   visibility: hidden;
 }
 
-.cut-root.active {
+.mc-root.active {
   visibility: visible;
 }
 
@@ -108,134 +111,138 @@ defineProps<{
   inset: 0;
   display: grid;
   place-items: center;
-  will-change: clip-path, transform;
+  will-change: clip-path, transform, opacity;
 }
 
-.cut-stamp {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
+.mc-center-stamp {
+  position: relative;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 8px;
   color: var(--cut-ink);
-  opacity: 0;
 }
 
-.cut-root.active .cut-stamp {
-  animation: stampClean 0.5s var(--ease-snap) both;
-}
-
-@keyframes stampClean {
-  0% { opacity: 0; transform: scale(0.9) translateY(8px); }
-  28% { opacity: 1; transform: scale(1.02) translateY(0); }
-  66% { opacity: 1; transform: scale(1) translateY(0); }
-  100% { opacity: 0; transform: scale(1.06) translateY(-8px); }
-}
-
-.cut-emblem {
+.mc-emblem {
   color: var(--cut-ink);
 }
 
-.cut-code {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
+.mc-code {
+  font-size: 11.5px;
+  letter-spacing: 0.3em;
   color: var(--cut-pip);
 }
 
-.cut-title {
-  font-size: clamp(3rem, 8.5vw, 6.2rem);
+.mc-title {
+  font-size: clamp(3.2rem, 9.5vw, 6.8rem);
   font-weight: 800;
-  line-height: 0.88;
   letter-spacing: 0.08em;
+  line-height: 0.9;
+  transform: skewX(-8deg);
 }
 
-.cut-bar {
-  width: 140px;
-  height: 2px;
+/* 1. DIAMOND */
+.mc-diamond-crimson {
   background: var(--cut-primary);
+  clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
 }
 
-/* 1. HORIZONTAL APERTURE */
-.ap-accent { background: var(--cut-primary); }
-.ap-deep { background: var(--cut-deep); }
-
-.cut-root.active .ap-accent { animation: apAccent 0.5s var(--ease-cut) both; }
-.cut-root.active .ap-deep { animation: apDeep 0.52s var(--ease-cut) 32ms both; }
-
-@keyframes apAccent {
-  0% { clip-path: inset(49% 100% 49% 0); }
-  28% { clip-path: inset(48.5% 0 48.5% 0); }
-  48% { clip-path: inset(0 0 0 0); }
-  64% { clip-path: inset(0 0 0 0); }
-  100% { clip-path: inset(0 100% 0 0); }
+.mc-diamond-paper {
+  background: var(--cut-secondary);
+  clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
 }
 
-@keyframes apDeep {
-  0% { clip-path: inset(50% 0 50% 0); }
-  46% { clip-path: inset(0 0 0 0); }
-  64% { clip-path: inset(0 0 0 0); }
-  100% { clip-path: inset(0 100% 0 0); }
+.mc-diamond-ink {
+  background: var(--cut-deep);
+  clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy));
 }
 
-/* 2. OPTICAL DIAMOND SHUTTER */
-.dm-accent { background: var(--cut-primary); }
-.dm-paper { background: var(--cut-secondary); }
-.dm-deep { background: var(--cut-deep); }
+.mc-root.active .mc-diamond-crimson { animation: diamondMorph 0.5s var(--ease-cut) 0ms both; }
+.mc-root.active .mc-diamond-paper { animation: diamondMorph 0.5s var(--ease-cut) 28ms both; }
+.mc-root.active .mc-diamond-ink { animation: diamondMorph 0.54s var(--ease-cut) 54ms both; }
 
-.cut-root.active .dm-accent { animation: dmMorph 0.5s var(--ease-cut) 0ms both; }
-.cut-root.active .dm-paper { animation: dmMorph 0.5s var(--ease-cut) 26ms both; }
-.cut-root.active .dm-deep { animation: dmMorph 0.54s var(--ease-cut) 52ms both; }
-
-@keyframes dmMorph {
-  0% { clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy)); }
-  44% { clip-path: polygon(50% -72%, 172% 50%, 50% 172%, -72% 50%); }
-  60% { clip-path: polygon(50% -72%, 172% 50%, 50% 172%, -72% 50%); }
-  100% { clip-path: polygon(18% 54%, 18% 54%, 18% 54%, 18% 54%); }
-}
-
-.dm-reticle {
+.mc-diamond-reticle {
   position: relative;
   display: grid;
   place-items: center;
 }
 
-.dm-box {
+.reticle-outer {
   position: absolute;
+  width: 240px;
+  height: 240px;
+  border: 2px solid var(--cut-primary);
   transform: rotate(45deg);
+  animation: reticlePop 0.68s var(--ease-snap) both;
 }
 
-.dm-box.outer {
-  width: 220px;
-  height: 220px;
-  border: 1.5px solid var(--cut-primary);
-  animation: dmSpin 0.54s var(--ease-snap) both;
-}
-
-.dm-box.inner {
-  width: 164px;
-  height: 164px;
+.reticle-inner {
+  position: absolute;
+  width: 184px;
+  height: 184px;
   border: 1px dashed var(--cut-pip);
-  animation: dmSpinRev 0.54s var(--ease-snap) both;
+  transform: rotate(45deg);
+  animation: reticlePopRev 0.68s var(--ease-snap) both;
 }
 
-@keyframes dmSpin {
-  0% { transform: rotate(0deg) scale(0.4); opacity: 0; }
+@keyframes reticlePop {
+  0% { transform: rotate(0deg) scale(0.35); opacity: 0; }
   45% { transform: rotate(45deg) scale(1); opacity: 1; }
-  100% { transform: rotate(90deg) scale(0.35); opacity: 0; }
+  100% { transform: rotate(135deg) scale(0.18); opacity: 0; }
 }
 
-@keyframes dmSpinRev {
-  0% { transform: rotate(90deg) scale(1.3); opacity: 0; }
-  45% { transform: rotate(45deg) scale(1); opacity: 0.85; }
-  100% { transform: rotate(0deg) scale(0.35); opacity: 0; }
+@keyframes reticlePopRev {
+  0% { transform: rotate(90deg) scale(1.6); opacity: 0; }
+  45% { transform: rotate(45deg) scale(1); opacity: 0.9; }
+  100% { transform: rotate(-45deg) scale(0.18); opacity: 0; }
 }
 
-/* 3. EDITORIAL FOLIO COLUMNS */
-.folio-grid {
+@keyframes diamondMorph {
+  0% { clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy)); }
+  44% { clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%); }
+  62% { clip-path: polygon(50% -70%, 170% 50%, 50% 170%, -70% 50%); }
+  100% { clip-path: polygon(22% 58%, 22% 58%, 22% 58%, 22% 58%); }
+}
+
+/* 2. APERTURE */
+.mc-ap-crimson { background: var(--cut-primary); }
+.mc-ap-ink { background: var(--cut-deep); }
+
+.mc-ap-halftone {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(240, 248, 255, 0.16) 1px, transparent 1px);
+  background-size: 14px 14px;
+  opacity: 0.45;
+}
+
+.mc-ap-bar {
+  width: 240px;
+  height: 3px;
+  background: var(--cut-primary);
+}
+
+.mc-root.active .mc-ap-crimson { animation: apertureCrimson 0.5s var(--ease-cut) both; }
+.mc-root.active .mc-ap-ink { animation: apertureInk 0.52s var(--ease-cut) 32ms both; }
+
+@keyframes apertureCrimson {
+  0% { clip-path: inset(49% 100% 49% 0); }
+  26% { clip-path: inset(48% 0 48% 0); }
+  48% { clip-path: inset(0 0 0 0); }
+  66% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 99.2% 0 0); }
+}
+
+@keyframes apertureInk {
+  0% { clip-path: inset(50% 0 50% 0); }
+  44% { clip-path: inset(0 0 0 0); }
+  64% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 100% 0 0); }
+}
+
+/* 3. FOLIO */
+.mc-folio-cols {
   position: absolute;
   inset: 0;
   display: grid;
@@ -244,84 +251,75 @@ defineProps<{
 
 .folio-col {
   background: var(--cut-deep);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
   transform: scaleY(0);
+  transform-origin: top center;
 }
 
-.folio-col:nth-child(3) {
-  background: var(--cut-primary);
+.folio-col:nth-child(2) { background: var(--cut-primary); }
+.folio-col:nth-child(4) { background: var(--cut-secondary); }
+
+.folio-stamp {
+  color: var(--cut-ink);
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  writing-mode: vertical-rl;
 }
 
-.cut-root.active .folio-col {
-  animation: folioPass 0.5s var(--ease-cut) calc(var(--ci) * 26ms) both;
+.mc-root.active .folio-col {
+  animation: folioSwipe 0.5s var(--ease-cut) calc(var(--ci) * 26ms) both;
 }
 
-@keyframes folioPass {
+@keyframes folioSwipe {
   0% { transform: scaleY(0); transform-origin: top center; }
   42% { transform: scaleY(1); transform-origin: top center; }
-  58% { transform: scaleY(1); transform-origin: bottom center; }
+  56% { transform: scaleY(1); transform-origin: bottom center; }
   100% { transform: scaleY(0); transform-origin: bottom center; }
 }
 
-/* 4. CONCENTRIC IRIS */
-.ir-accent { background: var(--cut-primary); }
-.ir-deep { background: var(--cut-deep); }
+/* 4. IRIS */
+.mc-iris-crimson { background: var(--cut-primary); }
+.mc-iris-ink { background: var(--cut-deep); }
 
-.cut-root.active .ir-accent { animation: irMorph 0.5s var(--ease-cut) both; }
-.cut-root.active .ir-deep { animation: irMorph 0.52s var(--ease-cut) 34ms both; }
+.mc-iris-rings {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  animation: irisRingSpin 0.72s linear both;
+}
 
-@keyframes irMorph {
+@keyframes irisRingSpin {
+  from { transform: rotate(0deg) scale(0.45); opacity: 0; }
+  45% { transform: rotate(90deg) scale(1.05); opacity: 1; }
+  100% { transform: rotate(210deg) scale(0.3); opacity: 0; }
+}
+
+.mc-root.active .mc-iris-crimson { animation: irisMorph 0.5s var(--ease-cut) both; }
+.mc-root.active .mc-iris-ink { animation: irisMorph 0.52s var(--ease-cut) 36ms both; }
+
+@keyframes irisMorph {
   0% { clip-path: circle(0% at var(--ox) var(--oy)); }
-  45% { clip-path: circle(138% at 50% 50%); }
-  60% { clip-path: circle(138% at 50% 50%); }
-  100% { clip-path: circle(0% at 72% 40%); }
+  45% { clip-path: circle(140% at 50% 50%); }
+  62% { clip-path: circle(140% at 50% 50%); }
+  100% { clip-path: circle(0% at 74% 38%); }
 }
 
-.ir-rings {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 360px;
-  height: 360px;
-  margin-left: -180px;
-  margin-top: -180px;
-  z-index: 5;
-  opacity: 0;
-}
+/* 5. STARBURST */
+.mc-star-crimson { background: var(--cut-primary); }
+.mc-star-paper { background: var(--cut-secondary); }
+.mc-star-ink { background: var(--cut-deep); }
 
-.cut-root.active .ir-rings {
-  animation: irRingSpin 0.54s var(--ease-snap) both;
-}
+.mc-root.active .mc-star-crimson { animation: starCut 0.48s var(--ease-cut) 0ms both; }
+.mc-root.active .mc-star-paper { animation: starCut 0.48s var(--ease-cut) 26ms both; }
+.mc-root.active .mc-star-ink { animation: starCut 0.52s var(--ease-cut) 52ms both; }
 
-@keyframes irRingSpin {
-  0% { opacity: 0; transform: rotate(0deg) scale(0.5); }
-  45% { opacity: 0.9; transform: rotate(75deg) scale(1); }
-  100% { opacity: 0; transform: rotate(150deg) scale(0.45); }
-}
-
-/* 5. CLEAN DIAGONAL BLADE RETURN */
-.sl-slab {
-  position: absolute;
-  top: -12vh;
-  left: -34vw;
-  width: 168vw;
-  height: 124vh;
-  transform: translateX(158vw) skewX(-12deg);
-  will-change: transform;
-}
-
-.sl-1 { background: var(--cut-primary); }
-.sl-2 { background: var(--cut-secondary); }
-.sl-3 { background: var(--cut-deep); }
-
-.cut-root.active .sl-1 { animation: slPass 0.48s var(--ease-cut) 0ms both; }
-.cut-root.active .sl-2 { animation: slPass 0.48s var(--ease-cut) 26ms both; }
-.cut-root.active .sl-3 { animation: slPass 0.52s var(--ease-cut) 52ms both; }
-
-@keyframes slPass {
-  0% { transform: translateX(155vw) skewX(-12deg); }
-  44% { transform: translateX(0) skewX(-12deg); }
-  58% { transform: translateX(0) skewX(-12deg); }
-  100% { transform: translateX(-155vw) skewX(-12deg); }
+@keyframes starCut {
+  0% { clip-path: polygon(100% 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 100% 100%); }
+  44% { clip-path: polygon(-20% 0, 120% 0, 120% 100%, -20% 100%, -20% 60%, -20% 40%); }
+  60% { clip-path: polygon(-20% 0, 120% 0, 120% 100%, -20% 100%, -20% 60%, -20% 40%); }
+  100% { clip-path: polygon(-20% 0, -20% 0, -20% 45%, -20% 100%, -20% 100%, -20% 55%); }
 }
 </style>

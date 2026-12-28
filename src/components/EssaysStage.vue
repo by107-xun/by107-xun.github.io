@@ -41,7 +41,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
     <div class="doc-wrap">
       <header class="stage-head stagger-in">
         <div>
-          <div class="stage-kicker mono">03 // ESSAYS</div>
+          <div class="stage-kicker mono">STAGE 03 // ARCHIVES</div>
           <h1 class="stage-h1">随笔</h1>
         </div>
         <span class="mono doc-count">{{ String(essays.length).padStart(2, "0") }} RECORDS</span>
@@ -56,15 +56,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
           :style="{ animationDelay: `${idx * 65}ms` }"
           @click="openEssay(essay)"
         >
-          <span class="row-curtain" aria-hidden="true" />
-          <span class="row-accent" aria-hidden="true" />
-          <span class="doc-code display">0{{ idx + 1 }}</span>
+          <span class="doc-code display">DOC-{{ String(idx + 1).padStart(2, "0") }}</span>
           <span class="doc-main">
             <span class="doc-title">{{ essay.title }}</span>
             <span class="doc-summary">{{ essay.summary }}</span>
           </span>
           <span class="doc-meta mono">
-            <span class="doc-tag">{{ essay.tag }}</span>
+            <span>{{ essay.tag }}</span>
             <span>{{ essay.date }}</span>
             <span>{{ essay.readMinutes }} MIN</span>
           </span>
@@ -115,12 +113,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 
 <style scoped>
 .stage-view {
-  min-height: 100vh;
-  padding: 84px clamp(20px, 5vw, 64px) 110px;
+  min-height: calc(100vh - 52px);
+  padding: 44px clamp(20px, 5vw, 64px) 110px;
 }
 
 .doc-wrap {
-  width: min(1040px, 100%);
+  width: min(1060px, 100%);
   margin: 0 auto;
 }
 
@@ -130,15 +128,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 20px;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 2px solid var(--line-strong);
   margin-bottom: 24px;
 }
 
 .stage-kicker {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--accent);
+  letter-spacing: 0.22em;
+  color: var(--crimson);
   margin-bottom: 6px;
 }
 
@@ -150,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 }
 
 .doc-count {
-  font-size: 11px;
+  font-size: 11.5px;
   letter-spacing: 0.16em;
   color: var(--ink-dim);
 }
@@ -158,74 +155,33 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .doc-list {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--line);
 }
 
 .doc-row {
-  position: relative;
-  overflow: hidden;
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) auto 28px;
+  grid-template-columns: 104px minmax(0, 1fr) auto 28px;
   gap: 20px;
   align-items: center;
-  padding: 26px 20px;
+  padding: 24px 18px;
   border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
   text-align: left;
-  transition: transform 0.24s var(--ease-overshoot);
-}
-
-.row-curtain {
-  position: absolute;
-  inset: 0;
-  background: var(--surface-solid);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.26s var(--ease-snap);
-  z-index: 0;
-}
-
-.row-accent {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--accent);
-  transform: scaleY(0);
-  transition: transform 0.24s var(--ease-overshoot);
-  z-index: 2;
+  transition: background-color 0.16s ease, color 0.16s ease, padding-left 0.24s var(--ease-overshoot);
 }
 
 .doc-row:hover {
-  transform: translateX(8px);
-}
-
-.doc-row:hover .row-curtain {
-  transform: scaleX(1);
-}
-
-.doc-row:hover .row-accent {
-  transform: scaleY(1);
-}
-
-.doc-code,
-.doc-main,
-.doc-meta,
-.doc-arrow {
-  position: relative;
-  z-index: 1;
+  background: var(--contrast);
+  color: var(--contrast-ink);
+  padding-left: 26px;
 }
 
 .doc-code {
-  font-size: 2.1rem;
+  font-size: 1.55rem;
   font-weight: 800;
-  color: var(--ink-dim);
-  transition: color 0.16s ease;
-}
-
-.doc-row:hover .doc-code {
-  color: var(--accent);
+  letter-spacing: 0.05em;
+  color: var(--crimson);
 }
 
 .doc-main {
@@ -239,13 +195,18 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   font-size: 1.24rem;
   font-weight: 700;
   line-height: 1.35;
-  color: var(--ink);
 }
 
 .doc-summary {
   font-size: 14px;
   color: var(--ink-dim);
-  line-height: 1.62;
+  line-height: 1.6;
+}
+
+.doc-row:hover .doc-summary,
+.doc-row:hover .doc-meta {
+  color: inherit;
+  opacity: 0.78;
 }
 
 .doc-meta {
@@ -258,32 +219,18 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   color: var(--ink-dim);
 }
 
-.doc-tag {
-  color: var(--accent);
-  font-weight: 600;
-}
-
 .doc-arrow {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--accent);
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 0.18s ease, transform 0.22s var(--ease-overshoot);
+  color: var(--crimson);
 }
 
-.doc-row:hover .doc-arrow {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-/* Calm Editorial Reading Sheet */
+/* Quiet Editorial Reader */
 .reader-mask {
   position: fixed;
   inset: 0;
   z-index: 170;
-  background: rgba(10, 14, 24, 0.56);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 9, 11, 0.78);
   display: flex;
   justify-content: flex-end;
 }
@@ -292,8 +239,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   position: relative;
   width: min(760px, 100vw);
   height: 100%;
-  background: var(--surface-solid);
-  border-left: 1px solid var(--line-strong);
+  background: var(--bg);
+  border-left: 2px solid var(--crimson);
   display: flex;
   flex-direction: column;
 }
@@ -304,7 +251,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   left: 0;
   right: 0;
   height: 3px;
-  background: var(--accent);
+  background: var(--crimson);
   transform-origin: left;
   z-index: 4;
 }
@@ -378,20 +325,22 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .reader-cut-leave-active .reader-sheet {
   transition: transform 0.16s var(--ease-exit);
 }
+
 .reader-cut-enter-from,
 .reader-cut-leave-to {
   opacity: 0;
 }
+
 .reader-cut-enter-from .reader-sheet,
 .reader-cut-leave-to .reader-sheet {
-  transform: translateX(52px);
+  transform: translateX(48px);
 }
 
 @media (max-width: 760px) {
   .doc-row {
     grid-template-columns: 1fr;
     gap: 8px;
-    padding: 18px 12px;
+    padding: 18px 10px;
   }
   .doc-meta {
     flex-direction: row;
