@@ -27,7 +27,7 @@ function toggleRadio() {
     <div class="now-wrap">
       <header class="stage-head stagger-in">
         <div>
-          <div class="stage-kicker mono">STAGE 04 // OPERATOR STATUS</div>
+          <div class="stage-kicker mono">04 // NOW</div>
           <h1 class="stage-h1">此刻</h1>
         </div>
         <span class="mono updated-tag">UPDATED {{ profile.updated }}</span>
@@ -51,11 +51,10 @@ function toggleRadio() {
           </article>
         </div>
 
-        <!-- Monster Siren Records inspired Vinyl & Signal Deck -->
-        <aside class="now-right stagger-in" style="animation-delay: 140ms">
+        <aside class="now-right stagger-in" style="animation-delay: 120ms">
           <div class="msr-deck" :class="{ on: playing }">
             <div class="deck-head mono">
-              <span>MSR // RAIN_SYNTH</span>
+              <span>RAIN SYNTH // 33RPM</span>
               <span class="deck-state">{{ playing ? "● ON AIR" : "STANDBY" }}</span>
             </div>
 
@@ -63,21 +62,20 @@ function toggleRadio() {
               <div class="vinyl-sleeve">
                 <div class="sleeve-ht" aria-hidden="true" />
                 <span class="sleeve-code display">SIDE A</span>
-                <span class="sleeve-sub mono">BY107 · 33RPM</span>
+                <span class="sleeve-sub mono">BY107</span>
               </div>
 
               <div class="vinyl-platter" aria-hidden="true">
                 <svg viewBox="0 0 180 180" class="vinyl-svg">
-                  <circle cx="90" cy="90" r="86" fill="#121317" stroke="rgba(240,239,233,0.22)" stroke-width="1.2" />
-                  <circle cx="90" cy="90" r="74" fill="none" stroke="rgba(240,239,233,0.08)" stroke-width="1" />
-                  <circle cx="90" cy="90" r="62" fill="none" stroke="rgba(240,239,233,0.1)" stroke-width="1" stroke-dasharray="14 6" />
-                  <circle cx="90" cy="90" r="48" fill="none" stroke="rgba(240,239,233,0.08)" stroke-width="1" />
-                  <circle cx="90" cy="90" r="30" fill="var(--crimson)" />
-                  <circle cx="90" cy="90" r="24" fill="none" stroke="#0d0e10" stroke-width="1" stroke-dasharray="3 3" />
-                  <circle cx="90" cy="90" r="5" fill="#0d0e10" />
+                  <circle cx="90" cy="90" r="86" fill="#12141a" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" />
+                  <circle cx="90" cy="90" r="72" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                  <circle cx="90" cy="90" r="58" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="14 6" />
+                  <circle cx="90" cy="90" r="44" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                  <circle cx="90" cy="90" r="29" fill="var(--accent)" />
+                  <circle cx="90" cy="90" r="5" fill="#12141a" />
                 </svg>
                 <div class="vinyl-emblem-center">
-                  <By107Emblem :size="30" />
+                  <By107Emblem :size="28" />
                 </div>
               </div>
 
@@ -102,7 +100,7 @@ function toggleRadio() {
               <span class="op-v mono">{{ profile.handle }}</span>
             </div>
             <div class="op-row">
-              <span class="op-k mono">UNIT CAT-07</span>
+              <span class="op-k mono">CAT-07</span>
               <button type="button" class="cat-stat mono" @click="emit('pet-cat')">
                 PAT × {{ patCount }}
               </button>
@@ -119,7 +117,7 @@ function toggleRadio() {
               </a>
             </div>
             <div class="op-barcode">
-              <BarcodeStrip code="OP-BY107-STATUS" :height="14" />
+              <BarcodeStrip code="BY107-STATUS" :height="13" />
             </div>
           </div>
         </aside>
@@ -130,12 +128,12 @@ function toggleRadio() {
 
 <style scoped>
 .stage-view {
-  min-height: calc(100vh - 52px);
-  padding: 40px clamp(20px, 5vw, 64px) 108px;
+  min-height: 100vh;
+  padding: 84px clamp(20px, 5vw, 64px) 108px;
 }
 
 .now-wrap {
-  width: min(1080px, 100%);
+  width: min(1060px, 100%);
   margin: 0 auto;
 }
 
@@ -145,14 +143,15 @@ function toggleRadio() {
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 18px;
-  border-bottom: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
   margin-bottom: 28px;
 }
 
 .stage-kicker {
   font-size: 11px;
-  letter-spacing: 0.22em;
-  color: var(--crimson);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--accent);
   margin-bottom: 6px;
 }
 
@@ -164,7 +163,7 @@ function toggleRadio() {
 }
 
 .updated-tag {
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   color: var(--ink-dim);
 }
@@ -180,19 +179,26 @@ function toggleRadio() {
 .now-right {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .now-block {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--line-strong);
+  border-left: 2px solid var(--line-strong);
   background: var(--surface);
   padding: 20px 22px;
-  transition: border-left-color 0.18s ease;
+  transform-origin: left center;
+  transform: perspective(1200px) rotateY(-1.1deg);
+  transition:
+    transform 0.24s var(--ease-overshoot),
+    border-left-color 0.16s ease,
+    box-shadow 0.2s ease;
 }
 
 .now-block:hover {
-  border-left-color: var(--crimson);
+  transform: perspective(1200px) rotateY(0deg) translateX(5px);
+  border-left-color: var(--accent);
+  box-shadow: var(--shadow-soft);
 }
 
 .block-title {
@@ -200,14 +206,14 @@ function toggleRadio() {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
 }
 
 .block-bar {
-  width: 4px;
-  height: 16px;
-  background: var(--crimson);
+  width: 3px;
+  height: 15px;
+  background: var(--accent);
 }
 
 .block-ul {
@@ -227,42 +233,42 @@ function toggleRadio() {
   font-size: 0.86em;
   padding: 1px 6px;
   margin: 0 2px;
-  background: var(--bg);
+  background: var(--bg-alt);
   border: 1px solid var(--line);
   color: var(--ink);
 }
 
-/* MSR-inspired Vinyl Deck */
 .msr-deck {
   border: 1px solid var(--line-strong);
-  border-top: 3px solid var(--crimson);
-  background: var(--surface);
+  border-top: 2px solid var(--accent);
+  background: var(--surface-solid);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: var(--shadow-soft);
 }
 
 .deck-head {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.16em;
   color: var(--ink-dim);
 }
 
 .msr-deck.on .deck-state {
-  color: var(--crimson);
+  color: var(--accent);
   font-weight: 700;
 }
 
 .vinyl-stage {
   position: relative;
-  height: 166px;
+  height: 168px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-left: 36px;
+  padding-left: 34px;
 }
 
 .vinyl-sleeve {
@@ -284,7 +290,7 @@ function toggleRadio() {
 .sleeve-ht {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--crimson) 1.1px, transparent 1.1px);
+  background-image: radial-gradient(var(--accent) 1.1px, transparent 1.1px);
   background-size: 10px 10px;
   opacity: 0.22;
 }
@@ -294,34 +300,33 @@ function toggleRadio() {
   font-size: 2rem;
   font-weight: 800;
   line-height: 0.9;
-  letter-spacing: 0.04em;
 }
 
 .sleeve-sub {
   position: relative;
   font-size: 9.5px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   opacity: 0.72;
 }
 
 .vinyl-platter {
   position: relative;
   z-index: 2;
-  width: 146px;
-  height: 146px;
+  width: 148px;
+  height: 148px;
   transform: translateX(0);
-  transition: transform 0.52s var(--ease-snap);
+  transition: transform 0.48s var(--ease-overshoot);
 }
 
 .msr-deck.on .vinyl-platter {
-  transform: translateX(18px);
+  transform: translateX(20px);
 }
 
 .vinyl-svg {
   width: 100%;
   height: 100%;
   display: block;
-  animation: recordSpin 7s linear infinite;
+  animation: recordSpin 6.5s linear infinite;
   animation-play-state: paused;
 }
 
@@ -339,7 +344,7 @@ function toggleRadio() {
   inset: 0;
   display: grid;
   place-items: center;
-  color: #f0efe9;
+  color: #ffffff;
   pointer-events: none;
 }
 
@@ -351,7 +356,7 @@ function toggleRadio() {
   height: 92px;
   transform-origin: top center;
   transform: rotate(0deg);
-  transition: transform 0.45s var(--ease-snap);
+  transition: transform 0.42s var(--ease-overshoot);
   z-index: 4;
 }
 
@@ -361,10 +366,10 @@ function toggleRadio() {
 
 .arm-pivot {
   display: block;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   margin: 0 auto;
-  border: 2px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   background: var(--bg);
 }
 
@@ -377,14 +382,14 @@ function toggleRadio() {
 }
 
 .msr-deck.on .arm-rod {
-  background: var(--crimson);
+  background: var(--accent);
 }
 
 .signal-bars {
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  height: 30px;
+  height: 28px;
   padding: 4px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -395,19 +400,19 @@ function toggleRadio() {
   display: block;
   height: 4px;
   background: var(--ink-dim);
-  opacity: 0.35;
+  opacity: 0.3;
 }
 
 .msr-deck.on .signal-bars i {
-  background: var(--crimson);
-  opacity: 0.9;
-  animation: waveBar 0.72s ease-in-out infinite alternate;
+  background: var(--accent);
+  opacity: 0.88;
+  animation: waveBar 0.7s ease-in-out infinite alternate;
   animation-delay: calc(var(--i) * 52ms);
 }
 
 @keyframes waveBar {
   from { height: 4px; }
-  to { height: 22px; }
+  to { height: 21px; }
 }
 
 .deck-btn {
@@ -436,7 +441,7 @@ function toggleRadio() {
 }
 
 .op-k {
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.14em;
   color: var(--ink-dim);
 }
@@ -448,31 +453,37 @@ function toggleRadio() {
   padding: 3px 10px;
   font-size: 11.5px;
   font-weight: 600;
+  transition: all 0.16s var(--ease-overshoot);
 }
 
 .cat-stat:hover {
-  border-color: var(--crimson);
-  color: var(--crimson);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: scale(1.05);
 }
 
 .op-link {
   color: var(--ink);
-  border-bottom: 1.5px solid var(--crimson);
+  border-bottom: 1.5px solid var(--accent);
 }
 
 .op-link:hover {
-  background: var(--crimson);
-  color: #f0efe9;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .op-barcode {
   padding-top: 10px;
   border-top: 1px solid var(--line);
+  color: var(--ink-dim);
 }
 
 @media (max-width: 820px) {
   .now-grid {
     grid-template-columns: 1fr;
+  }
+  .now-block {
+    transform: none;
   }
 }
 </style>

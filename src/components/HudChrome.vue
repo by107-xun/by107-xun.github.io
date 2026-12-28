@@ -1,9 +1,10 @@
 <script setup lang="ts">
 export type StageId = "lobby" | "ramblings" | "works" | "essays" | "now";
+export type ThemeMode = "light" | "dark";
 
 const props = defineProps<{
   activeStage: StageId;
-  theme: "dark" | "light";
+  theme: ThemeMode;
   laserOn: boolean;
 }>();
 
@@ -25,16 +26,26 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
 
 <template>
   <header class="hud-top">
-    <button
-      type="button"
-      class="hud-brand"
-      title="返回主屏 (0)"
-      @click="emit('navigate', 'lobby', $event)"
-    >
-      <img src="/favicon.png" alt="" class="hud-cat-ic" />
-      <span class="hud-brand-text display">BY107</span>
-      <span class="hud-slash mono">//</span>
-    </button>
+    <div class="hud-left">
+      <button
+        v-if="props.activeStage !== 'lobby'"
+        type="button"
+        class="hud-back mono"
+        title="返回主屏 (0)"
+        @click="emit('navigate', 'lobby', $event)"
+      >
+        ←
+      </button>
+      <button
+        type="button"
+        class="hud-brand"
+        title="返回主屏 (0)"
+        @click="emit('navigate', 'lobby', $event)"
+      >
+        <img src="/favicon.png" alt="" class="hud-cat-ic" />
+        <span class="hud-brand-text display">BY107</span>
+      </button>
+    </div>
 
     <nav class="hud-tabs" aria-label="主菜单">
       <button
@@ -54,7 +65,7 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
       <button
         type="button"
         class="hud-util mono"
-        title="重播开场 PV"
+        title="重播开场动效"
         @click="emit('replay-pv')"
       >
         PV
@@ -73,11 +84,11 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
 
       <button
         type="button"
-        class="hud-util mono theme-pill"
-        :title="props.theme === 'dark' ? '切到 P3R 蔚蓝明色主题' : '切到暗黑绯红主题'"
+        class="hud-util mono"
+        :title="props.theme === 'light' ? '切到暗黑模式' : '切到明亮模式'"
         @click="emit('toggle-theme')"
       >
-        {{ props.theme === "dark" ? "P3R ☀" : "DARK ☾" }}
+        {{ props.theme === "light" ? "DARK ☾" : "LIGHT ☀" }}
       </button>
 
       <a
@@ -104,43 +115,63 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  background: var(--bg);
+  padding: 0 20px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
-  padding: 0 18px;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-back {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  transition: all 0.16s var(--ease-overshoot);
+}
+
+.hud-back:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: translateX(-2px);
 }
 
 .hud-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   border: 0;
   background: transparent;
-  padding: 0 12px 0 0;
+  padding: 0 6px 0 0;
 }
 
 .hud-cat-ic {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   display: block;
 }
 
 .hud-brand-text {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 800;
   letter-spacing: 0.06em;
   line-height: 1;
 }
 
-.hud-slash {
-  font-size: 12px;
-  color: var(--crimson);
-  font-weight: 600;
-}
-
 .hud-tabs {
   display: flex;
   align-items: stretch;
-  gap: 2px;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -156,38 +187,43 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
   gap: 6px;
   border: 0;
   background: transparent;
-  padding: 0 14px;
+  padding: 0 13px;
   color: var(--ink-dim);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 0.16s ease, background-color 0.16s ease;
+  transition: color 0.16s ease;
 }
 
 .hud-tab:hover {
   color: var(--ink);
-  background: var(--bg-alt);
 }
 
 .hud-tab.active {
-  color: var(--contrast-ink);
-  background: var(--contrast);
+  color: var(--ink);
   font-weight: 700;
 }
 
-.hud-tab.active::after {
+.hud-tab::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 10px;
+  right: 10px;
   bottom: 0;
-  height: 3px;
-  background: var(--crimson);
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.24s var(--ease-overshoot);
+}
+
+.hud-tab.active::after {
+  transform: scaleX(1);
 }
 
 .tab-code {
-  font-size: 11px;
-  opacity: 0.68;
+  font-size: 10.5px;
+  opacity: 0.65;
 }
 
 .hud-actions {
@@ -205,48 +241,52 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  transition: all 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.2s var(--ease-overshoot);
 }
 
 .hud-util:hover {
   border-color: var(--contrast);
   background: var(--contrast);
   color: var(--contrast-ink);
+  transform: translateY(-1px);
 }
 
 .hud-util.is-laser {
-  border-color: var(--crimson);
-  background: var(--crimson);
-  color: #f0efe9;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .laser-pip {
   width: 6px;
   height: 6px;
-  background: var(--crimson);
+  background: var(--accent);
 }
 
 .hud-util.is-laser .laser-pip {
-  background: #f0efe9;
+  background: var(--accent-ink);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 780px) {
   .hud-top {
     padding: 0 10px;
   }
-  .hud-slash,
   .tab-code {
     display: none;
   }
   .hud-tab {
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 12.5px;
   }
   .hud-util {
     padding: 0 8px;
-    font-size: 11.5px;
+    font-size: 11px;
   }
 }
 </style>

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import BlackCatCompanion from "./components/BlackCatCompanion.vue";
 import EssaysStage from "./components/EssaysStage.vue";
-import HudChrome, { type StageId } from "./components/HudChrome.vue";
+import HudChrome, { type StageId, type ThemeMode } from "./components/HudChrome.vue";
 import LobbyStage from "./components/LobbyStage.vue";
 import MatchCutTransition, { type MorphKind } from "./components/MatchCutTransition.vue";
 import NowStage from "./components/NowStage.vue";
@@ -13,22 +13,28 @@ import WorksStage from "./components/WorksStage.vue";
 import { ESSAYS, NOW_PROFILE, RAMBLING_MOODS, RAMBLINGS, WORKS } from "./lib/content";
 import { playShutterSlash, playTacticalClick } from "./lib/sound";
 
-const THEME_KEY = "by107.theme.v2";
+const THEME_KEY = "by107.theme.v6";
 const PAT_KEY = "by107.catPats.v1";
-const PV_SEEN_KEY = "by107.pvSeen.v1";
+const PV_SEEN_KEY = "by107.pvSeen.v6";
 
 const STAGE_META: Record<
   StageId,
-  { code: string; label: string; watermark: string; morph: MorphKind }
+  {
+    code: string;
+    label: string;
+    watermark: string;
+    morph: MorphKind;
+    sfx: "liquid" | "clock" | "zebra" | "snap";
+  }
 > = {
-  lobby: { code: "STAGE // 00", label: "MAIN", watermark: "BY107", morph: "starburst" },
-  ramblings: { code: "STAGE // 01", label: "RAMBLINGS", watermark: "01", morph: "aperture" },
-  works: { code: "STAGE // 02", label: "OPERATIONS", watermark: "02", morph: "diamond" },
-  essays: { code: "STAGE // 03", label: "ARCHIVES", watermark: "03", morph: "folio" },
-  now: { code: "STAGE // 04", label: "STATUS", watermark: "04", morph: "iris" },
+  lobby: { code: "00 // MAIN", label: "BY107", watermark: "BY107", morph: "slice", sfx: "liquid" },
+  ramblings: { code: "01 // RAMBLINGS", label: "RAMBLINGS", watermark: "01", morph: "aperture", sfx: "liquid" },
+  works: { code: "02 // WORKS", label: "WORKS", watermark: "02", morph: "diamond", sfx: "clock" },
+  essays: { code: "03 // ESSAYS", label: "ESSAYS", watermark: "03", morph: "folio", sfx: "zebra" },
+  now: { code: "04 // NOW", label: "NOW", watermark: "04", morph: "iris", sfx: "snap" },
 };
 
-const theme = ref<"dark" | "light">(loadTheme());
+const theme = ref<ThemeMode>(loadTheme());
 const activeStage = ref<StageId>(readHashStage());
 const hoverWatermark = ref("");
 const laserOn = ref(false);
@@ -36,7 +42,7 @@ const patCount = ref(loadPatCount());
 const showPv = ref(shouldShowPv());
 const pvKey = ref(0);
 
-// Match-cut transition + 3D P5R camera swing state
+// Fast asymmetric spatial transition state
 const morphActive = ref(false);
 const morphKind = ref<MorphKind>("diamond");
 const morphOrigin = ref({ x: 50, y: 50 });
@@ -60,12 +66,12 @@ const watermarkText = computed(() => {
   return STAGE_META[activeStage.value].watermark;
 });
 
-function loadTheme(): "dark" | "light" {
+function loadTheme(): ThemeMode {
   try {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch { /* noop */ }
-  return "dark";
+  return "light";
 }
 
 function loadPatCount(): number {
@@ -94,17 +100,17 @@ function readHashStage(): StageId {
   return "lobby";
 }
 
-function applyTheme(next: "dark" | "light") {
+function applyTheme(next: ThemeMode) {
   theme.value = next;
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#0D0E10" : "#EEF5FF");
+  if (meta) meta.setAttribute("content", next === "light" ? "#F3F5F8" : "#0D0E11");
   try { localStorage.setItem(THEME_KEY, next); } catch { /* noop */ }
 }
 
 function toggleTheme() {
-  applyTheme(theme.value === "dark" ? "light" : "dark");
-  playTacticalClick(780);
+  applyTheme(theme.value === "light" ? "dark" : "light");
+  playTacticalClick(theme.value === "light" ? 860 : 620);
 }
 
 function toggleLaser() {
@@ -120,7 +126,7 @@ function onPvDone() {
 function replayPv() {
   pvKey.value++;
   showPv.value = true;
-  playShutterSlash();
+  playShutterSlash("clock");
 }
 
 function navigateTo(next: StageId, ev?: MouseEvent) {
@@ -136,7 +142,6 @@ function navigateTo(next: StageId, ev?: MouseEvent) {
     return;
   }
 
-  // Capture exact click origin so Diamond / Iris match-cuts burst directly from your pointer
   const ox = ev ? Math.round((ev.clientX / Math.max(1, window.innerWidth)) * 100) : 50;
   const oy = ev ? Math.round((ev.clientY / Math.max(1, window.innerHeight)) * 100) : 50;
 
@@ -147,7 +152,7 @@ function navigateTo(next: StageId, ev?: MouseEvent) {
   morphTarget.value = next;
   morphActive.value = true;
   cameraPhase.value = "out";
-  playShutterSlash();
+  playShutterSlash(meta.sfx);
 
   window.clearTimeout(midTimer);
   window.clearTimeout(endTimer);
@@ -158,12 +163,12 @@ function navigateTo(next: StageId, ev?: MouseEvent) {
     window.scrollTo({ top: 0 });
     history.replaceState(null, "", next === "lobby" ? "#top" : `#${next}`);
     cameraPhase.value = "in";
-  }, 290);
+  }, 210);
 
   endTimer = window.setTimeout(() => {
     morphActive.value = false;
     cameraPhase.value = "idle";
-  }, 760);
+  }, 540);
 }
 
 function incrementPat() {
@@ -227,7 +232,6 @@ onBeforeUnmount(() => {
       :ramblings="RAMBLINGS"
       :works="WORKS"
       :essays="ESSAYS"
-      :theme="theme"
       @navigate="navigateTo"
       @hover-stage="hoverWatermark = $event"
     />
@@ -259,7 +263,7 @@ onBeforeUnmount(() => {
 
   <footer class="hud-bottom mono">
     <span>BY107 // {{ STAGE_META[activeStage].code }}</span>
-    <span class="hud-keys">KEYS: 0-4 切换 · L 逗猫</span>
+    <span class="hud-keys">0-4 切换 · ↑↓ 选单 · L 逗猫</span>
   </footer>
 
   <MatchCutTransition
@@ -296,27 +300,29 @@ onBeforeUnmount(() => {
 .terminal-main {
   position: relative;
   z-index: 2;
-  padding-top: 52px;
   transform-origin: center center;
-  transition: transform 0.32s var(--ease-snap), opacity 0.24s ease;
+  will-change: transform, opacity;
 }
 
+/* Asymmetric exit: clean 130ms compression, zero overshoot */
 .terminal-main.cam-out {
-  transform: perspective(1400px) rotateY(-5deg) scale(0.96);
-  opacity: 0.72;
+  transition: transform 0.13s var(--ease-exit), opacity 0.11s ease;
+  transform: perspective(1400px) rotateY(-4.5deg) scale(0.965);
+  opacity: 0.35;
 }
 
+/* Asymmetric entry: 3D perspective snap flat with crisp spring settle */
 .terminal-main.cam-in {
-  animation: camSwingIn 0.44s var(--ease-snap) both;
+  animation: camSnapIn 0.34s var(--ease-overshoot) both;
 }
 
-@keyframes camSwingIn {
-  from {
-    transform: perspective(1400px) rotateY(5deg) scale(1.03);
-    opacity: 0.5;
+@keyframes camSnapIn {
+  0% {
+    transform: perspective(1400px) rotateY(5deg) rotateX(2deg) scale(1.03);
+    opacity: 0.4;
   }
-  to {
-    transform: perspective(1400px) rotateY(0deg) scale(1);
+  100% {
+    transform: perspective(1400px) rotateY(0deg) rotateX(0deg) scale(1);
     opacity: 1;
   }
 }
@@ -327,14 +333,15 @@ onBeforeUnmount(() => {
   right: 0;
   bottom: 0;
   z-index: 50;
-  height: 28px;
-  padding: 0 18px;
+  height: 26px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
   border-top: 1px solid var(--line);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.16em;
   color: var(--ink-dim);
 }
@@ -348,16 +355,17 @@ onBeforeUnmount(() => {
 
 .tac-spark {
   position: fixed;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  color: var(--crimson);
+  color: var(--accent);
   transform: translate(-50%, -50%);
-  animation: sparkLift 0.58s var(--ease-snap) forwards;
+  animation: sparkLift 0.54s var(--ease-overshoot) forwards;
 }
 
 @keyframes sparkLift {
-  from { opacity: 1; transform: translate(-50%, -50%); }
-  to { opacity: 0; transform: translate(-50%, -180%); }
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+  35% { opacity: 1; transform: translate(-50%, -115%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -195%) scale(0.95); }
 }
 
 @media (max-width: 640px) {

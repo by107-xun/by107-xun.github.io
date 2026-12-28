@@ -28,7 +28,12 @@ interface PawPrint {
   rot: number;
 }
 
-const catX = ref(typeof window !== "undefined" ? Math.max(40, window.innerWidth - 114) : 900);
+function getDefaultHomeX(): number {
+  if (typeof window === "undefined") return 900;
+  return Math.max(40, window.innerWidth - 114);
+}
+
+const catX = ref(getDefaultHomeX());
 const catVx = ref(0);
 const facingLeft = ref(false);
 const tucked = ref(false);
@@ -199,7 +204,7 @@ function tick() {
       }
     }
   } else if (returningHome.value) {
-    const homeX = Math.max(40, window.innerWidth - 114);
+    const homeX = getDefaultHomeX();
     const dx = homeX - catX.value;
     if (Math.abs(dx) > 6) {
       facingLeft.value = dx < 0;

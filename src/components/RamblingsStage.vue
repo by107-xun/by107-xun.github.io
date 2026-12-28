@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import type { RamblingItem } from "../lib/content";
 import { renderMarkdown } from "../lib/markdown";
+import { useScramble } from "../lib/scramble";
 import { playTacticalClick } from "../lib/sound";
 
 const props = defineProps<{
@@ -53,6 +54,11 @@ const filtered = computed(() => {
   return allItems.value.filter((r) => r.mood === activeMood.value);
 });
 
+const rawKicker = computed(
+  () => `01 // RAMBLINGS · ${activeMood.value} (${String(filtered.value.length).padStart(2, "0")})`,
+);
+const scrambledKicker = useScramble(rawKicker, 155);
+
 function countMood(m: string): number {
   if (m === "全部") return allItems.value.length;
   return allItems.value.filter((r) => r.mood === m).length;
@@ -68,7 +74,7 @@ function pickRandom() {
   if (!list.length) return;
   const pick = list[Math.floor(Math.random() * list.length)];
   highlightedId.value = pick.id;
-  playTacticalClick(920);
+  playTacticalClick(900);
   document.getElementById(`log-${pick.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   window.setTimeout(() => {
     if (highlightedId.value === pick.id) highlightedId.value = "";
@@ -78,7 +84,7 @@ function pickRandom() {
 function addPaw(id: string, ev: MouseEvent) {
   pawCounts.value = { ...pawCounts.value, [id]: (pawCounts.value[id] ?? 0) + 1 };
   try { localStorage.setItem(STORAGE_PAWS, JSON.stringify(pawCounts.value)); } catch { /* noop */ }
-  playTacticalClick(980);
+  playTacticalClick(960);
   emit("paw-react", ev.clientX, ev.clientY);
 }
 
@@ -129,7 +135,7 @@ function removeLocal(id: string) {
     <div class="stage-wrap">
       <header class="stage-head stagger-in">
         <div>
-          <div class="stage-kicker mono">STAGE 01 // RAMBLINGS</div>
+          <div class="stage-kicker mono">{{ scrambledKicker }}</div>
           <h1 class="stage-h1">碎碎念</h1>
         </div>
 
@@ -205,6 +211,7 @@ function removeLocal(id: string) {
             </span>
           </div>
 
+          <!-- Subtle Endfield 3D perspective card snapping flat on hover -->
           <div class="log-card">
             <div class="log-meta">
               <div class="log-tags">
@@ -245,12 +252,12 @@ function removeLocal(id: string) {
 
 <style scoped>
 .stage-view {
-  min-height: calc(100vh - 52px);
-  padding: 44px clamp(20px, 5vw, 64px) 110px;
+  min-height: 100vh;
+  padding: 84px clamp(20px, 5vw, 64px) 110px;
 }
 
 .stage-wrap {
-  width: min(1040px, 100%);
+  width: min(1020px, 100%);
   margin: 0 auto;
 }
 
@@ -260,15 +267,16 @@ function removeLocal(id: string) {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 20px;
-  padding-bottom: 22px;
-  border-bottom: 2px solid var(--line-strong);
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line-strong);
   margin-bottom: 32px;
 }
 
 .stage-kicker {
   font-size: 11px;
-  letter-spacing: 0.22em;
-  color: var(--crimson);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--accent);
   margin-bottom: 6px;
 }
 
@@ -283,13 +291,13 @@ function removeLocal(id: string) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .filter-bar {
   display: flex;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-solid);
 }
 
 .filter-tab {
@@ -303,7 +311,7 @@ function removeLocal(id: string) {
   color: var(--ink-dim);
   font-size: 13px;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: all 0.14s ease;
 }
 
 .filter-tab + .filter-tab {
@@ -321,8 +329,8 @@ function removeLocal(id: string) {
 }
 
 .tab-num {
-  font-size: 11px;
-  opacity: 0.7;
+  font-size: 10.5px;
+  opacity: 0.68;
 }
 
 .head-btns {
@@ -330,12 +338,12 @@ function removeLocal(id: string) {
   gap: 8px;
 }
 
-/* Composer */
 .draft-panel {
-  border: 1px solid var(--crimson);
-  background: var(--surface);
+  border: 1px solid var(--accent);
+  background: var(--surface-solid);
   padding: 18px;
   margin-bottom: 28px;
+  box-shadow: var(--shadow-soft);
 }
 
 .draft-top {
@@ -348,7 +356,7 @@ function removeLocal(id: string) {
 .draft-field,
 .draft-area {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--bg);
   color: var(--ink);
   font-family: inherit;
@@ -381,11 +389,10 @@ function removeLocal(id: string) {
   gap: 8px;
 }
 
-/* Log entries */
 .log-track {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .log-item {
@@ -408,37 +415,46 @@ function removeLocal(id: string) {
   background: var(--line-strong);
   transform: rotate(45deg);
   flex: none;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.18s ease, transform 0.22s var(--ease-overshoot);
 }
 
 .log-item:hover .log-node,
 .log-item.hit .log-node {
-  background: var(--crimson);
-  transform: rotate(45deg) scale(1.25);
+  background: var(--accent);
+  transform: rotate(45deg) scale(1.28);
 }
 
 .log-index {
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ink-dim);
 }
 
 .log-card {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--line-strong);
+  border-left: 2px solid var(--line-strong);
   background: var(--surface);
+  backdrop-filter: blur(6px);
   padding: 18px 22px 14px;
-  transition: border-color 0.18s ease, transform 0.2s var(--ease-snap);
+  transform-origin: left center;
+  transform: perspective(1200px) rotateY(-1.2deg);
+  transition:
+    transform 0.26s var(--ease-overshoot),
+    border-left-color 0.16s ease,
+    box-shadow 0.2s ease,
+    background-color 0.16s ease;
 }
 
 .log-item:hover .log-card {
-  border-left-color: var(--crimson);
-  transform: translateX(4px);
+  transform: perspective(1200px) rotateY(0deg) translateX(6px);
+  border-left-color: var(--accent);
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-soft);
 }
 
 .log-item.hit .log-card {
-  border-color: var(--hazard);
-  border-left-width: 4px;
+  border-color: var(--accent);
+  border-left-width: 3px;
 }
 
 .log-item.local .log-card {
@@ -460,12 +476,11 @@ function removeLocal(id: string) {
 }
 
 .mood-tag {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
   background: var(--contrast);
   color: var(--contrast-ink);
-  transform: skewX(-10deg);
 }
 
 .hash-tag {
@@ -474,7 +489,7 @@ function removeLocal(id: string) {
 }
 
 .log-date {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-dim);
 }
 
@@ -500,14 +515,15 @@ function removeLocal(id: string) {
   color: var(--ink-dim);
   font-size: 11.5px;
   font-weight: 600;
-  transition: all 0.15s ease;
+  transition: all 0.18s var(--ease-overshoot);
 }
 
 .ack-btn:hover,
 .ack-btn.on {
-  border-color: var(--crimson);
-  background: var(--crimson-soft);
-  color: var(--crimson);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: scale(1.05);
 }
 
 .del-btn {
@@ -518,14 +534,15 @@ function removeLocal(id: string) {
 }
 
 .del-btn:hover {
-  color: var(--crimson);
+  color: var(--accent);
 }
 
-.panel-drop-enter-active,
+.panel-drop-enter-active {
+  transition: opacity 0.2s ease, transform 0.26s var(--ease-overshoot);
+}
 .panel-drop-leave-active {
-  transition: opacity 0.2s ease, transform 0.22s var(--ease-snap);
+  transition: opacity 0.12s ease, transform 0.14s var(--ease-exit);
 }
-
 .panel-drop-enter-from,
 .panel-drop-leave-to {
   opacity: 0;
@@ -539,6 +556,9 @@ function removeLocal(id: string) {
   }
   .log-rail {
     padding-top: 0;
+  }
+  .log-card {
+    transform: none;
   }
 }
 </style>
