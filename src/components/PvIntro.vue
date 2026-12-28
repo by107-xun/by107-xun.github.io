@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import By107Emblem from "./By107Emblem.vue";
 
 const props = defineProps<{
   show: boolean;
@@ -25,15 +26,14 @@ function runSequence() {
   const start = performance.now();
   const tickCount = () => {
     const p = Math.min(1, (performance.now() - start) / 420);
-    const val = Math.round(p * 107);
-    counter.value = String(val).padStart(3, "0");
+    counter.value = String(Math.round(p * 107)).padStart(3, "0");
     if (p < 1 && props.show) requestAnimationFrame(tickCount);
   };
   requestAnimationFrame(tickCount);
 
-  timers.push(window.setTimeout(() => { phase.value = "slash"; }, 340));
-  timers.push(window.setTimeout(() => { phase.value = "split"; }, 880));
-  timers.push(window.setTimeout(() => finish(), 1320));
+  timers.push(window.setTimeout(() => { phase.value = "slash"; }, 320));
+  timers.push(window.setTimeout(() => { phase.value = "split"; }, 920));
+  timers.push(window.setTimeout(() => finish(), 1380));
 }
 
 onMounted(() => {
@@ -54,16 +54,24 @@ onBeforeUnmount(() => {
     title="点击跳过"
     @click="finish"
   >
-    <div class="pv-half pv-top" />
-    <div class="pv-half pv-bottom" />
+    <div class="pv-half pv-top">
+      <div class="pv-halftone" />
+    </div>
+    <div class="pv-half pv-bottom">
+      <div class="pv-hazard-tape" />
+    </div>
 
+    <div class="pv-slash-white" aria-hidden="true" />
     <div class="pv-slash-ribbon" aria-hidden="true" />
 
     <div class="pv-center">
+      <div class="pv-emblem-wrap">
+        <By107Emblem :size="64" />
+      </div>
       <div class="pv-meta mono">
         <span>TERM // {{ counter }}</span>
         <span class="pv-pip" />
-        <span>CONNECT</span>
+        <span>SYNC</span>
       </div>
       <div class="pv-word display">BY107</div>
       <div class="pv-rule" />
@@ -90,6 +98,7 @@ onBeforeUnmount(() => {
   height: 50.5%;
   background: #0d0e10;
   transition: transform 0.44s var(--ease-cut);
+  overflow: hidden;
 }
 
 .pv-top {
@@ -102,6 +111,30 @@ onBeforeUnmount(() => {
   border-top: 1px solid rgba(240, 239, 233, 0.14);
 }
 
+.pv-halftone {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(240, 239, 233, 0.1) 1px, transparent 1px);
+  background-size: 14px 14px;
+  opacity: 0.5;
+}
+
+.pv-hazard-tape {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hazard),
+    var(--hazard) 10px,
+    #0d0e10 10px,
+    #0d0e10 20px
+  );
+  opacity: 0.7;
+}
+
 .phase-split .pv-top {
   transform: translateY(-102%);
 }
@@ -110,24 +143,35 @@ onBeforeUnmount(() => {
   transform: translateY(102%);
 }
 
+.pv-slash-white,
 .pv-slash-ribbon {
   position: absolute;
   top: 50%;
   left: -15%;
   width: 130%;
-  height: 112px;
-  background: var(--crimson);
   transform: translateY(-50%) skewY(-6deg) scaleX(0);
   transform-origin: left center;
-  transition:
-    transform 0.36s var(--ease-snap),
-    opacity 0.28s ease;
 }
 
+.pv-slash-white {
+  height: 142px;
+  background: #f0efe9;
+  opacity: 0.92;
+  transition: transform 0.34s var(--ease-snap), opacity 0.24s ease;
+}
+
+.pv-slash-ribbon {
+  height: 116px;
+  background: var(--crimson);
+  transition: transform 0.36s var(--ease-snap) 45ms, opacity 0.24s ease;
+}
+
+.phase-slash .pv-slash-white,
 .phase-slash .pv-slash-ribbon {
   transform: translateY(-50%) skewY(-6deg) scaleX(1);
 }
 
+.phase-split .pv-slash-white,
 .phase-split .pv-slash-ribbon {
   transform: translateY(-50%) skewY(-6deg) scaleX(0);
   transform-origin: right center;
@@ -143,12 +187,22 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 8px;
   color: #f0efe9;
-  transition: opacity 0.24s ease, transform 0.32s var(--ease-snap);
+  transition: opacity 0.22s ease, transform 0.3s var(--ease-snap);
+}
+
+.pv-emblem-wrap {
+  color: #f0efe9;
+  transform: scale(0.85) rotate(-15deg);
+  transition: transform 0.42s var(--ease-snap);
+}
+
+.phase-slash .pv-emblem-wrap {
+  transform: scale(1) rotate(0deg);
 }
 
 .phase-split .pv-center {
   opacity: 0;
-  transform: scale(1.06);
+  transform: scale(1.08);
 }
 
 .pv-meta {
@@ -156,8 +210,8 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   font-size: 11px;
-  letter-spacing: 0.24em;
-  color: rgba(240, 239, 233, 0.72);
+  letter-spacing: 0.26em;
+  color: rgba(240, 239, 233, 0.8);
 }
 
 .pv-pip {
@@ -169,17 +223,17 @@ onBeforeUnmount(() => {
 .pv-word {
   font-size: clamp(4.2rem, 13vw, 8.8rem);
   font-weight: 800;
-  line-height: 0.88;
+  line-height: 0.86;
   letter-spacing: 0.06em;
   transform: skewX(-8deg);
-  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  text-shadow: 5px 5px 0 rgba(0, 0, 0, 0.38);
 }
 
 .pv-rule {
-  width: 180px;
+  width: 196px;
   height: 2px;
   background: #f0efe9;
-  transform: scaleX(0.2);
+  transform: scaleX(0.18);
   transition: transform 0.4s var(--ease-snap);
 }
 
@@ -193,7 +247,7 @@ onBeforeUnmount(() => {
   bottom: 20px;
   font-size: 10.5px;
   letter-spacing: 0.2em;
-  color: rgba(240, 239, 233, 0.45);
+  color: rgba(240, 239, 233, 0.5);
   transition: opacity 0.2s ease;
 }
 

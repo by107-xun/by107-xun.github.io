@@ -4,10 +4,10 @@ import BlackCatCompanion from "./components/BlackCatCompanion.vue";
 import EssaysStage from "./components/EssaysStage.vue";
 import HudChrome, { type StageId } from "./components/HudChrome.vue";
 import LobbyStage from "./components/LobbyStage.vue";
+import MatchCutTransition, { type MorphKind } from "./components/MatchCutTransition.vue";
 import NowStage from "./components/NowStage.vue";
 import PvIntro from "./components/PvIntro.vue";
 import RamblingsStage from "./components/RamblingsStage.vue";
-import StageShutter from "./components/StageShutter.vue";
 import TacticalBackdrop from "./components/TacticalBackdrop.vue";
 import WorksStage from "./components/WorksStage.vue";
 import { ESSAYS, NOW_PROFILE, RAMBLING_MOODS, RAMBLINGS, WORKS } from "./lib/content";
@@ -17,12 +17,15 @@ const THEME_KEY = "by107.theme.v2";
 const PAT_KEY = "by107.catPats.v1";
 const PV_SEEN_KEY = "by107.pvSeen.v1";
 
-const STAGE_META: Record<StageId, { code: string; label: string; watermark: string }> = {
-  lobby: { code: "STAGE // 00", label: "MAIN", watermark: "BY107" },
-  ramblings: { code: "STAGE // 01", label: "RAMBLINGS", watermark: "01" },
-  works: { code: "STAGE // 02", label: "OPERATIONS", watermark: "02" },
-  essays: { code: "STAGE // 03", label: "ARCHIVES", watermark: "03" },
-  now: { code: "STAGE // 04", label: "STATUS", watermark: "04" },
+const STAGE_META: Record<
+  StageId,
+  { code: string; label: string; watermark: string; morph: MorphKind }
+> = {
+  lobby: { code: "STAGE // 00", label: "MAIN", watermark: "BY107", morph: "starburst" },
+  ramblings: { code: "STAGE // 01", label: "RAMBLINGS", watermark: "01", morph: "aperture" },
+  works: { code: "STAGE // 02", label: "OPERATIONS", watermark: "02", morph: "diamond" },
+  essays: { code: "STAGE // 03", label: "ARCHIVES", watermark: "03", morph: "folio" },
+  now: { code: "STAGE // 04", label: "STATUS", watermark: "04", morph: "iris" },
 };
 
 const theme = ref<"dark" | "light">(loadTheme());
@@ -33,12 +36,16 @@ const patCount = ref(loadPatCount());
 const showPv = ref(shouldShowPv());
 const pvKey = ref(0);
 
-// Shutter state
-const shutterActive = ref(false);
-const shutterCode = ref("");
-const shutterLabel = ref("");
-let shutterMidTimer = 0;
-let shutterEndTimer = 0;
+// Match-cut transition + 3D P5R camera swing state
+const morphActive = ref(false);
+const morphKind = ref<MorphKind>("diamond");
+const morphOrigin = ref({ x: 50, y: 50 });
+const morphCode = ref("");
+const morphLabel = ref("");
+const morphTarget = ref<StageId>("lobby");
+const cameraPhase = ref<"idle" | "out" | "in">("idle");
+let midTimer = 0;
+let endTimer = 0;
 
 interface Spark {
   id: number;
@@ -116,8 +123,8 @@ function replayPv() {
   playShutterSlash();
 }
 
-function navigateTo(next: StageId) {
-  if (next === activeStage.value || shutterActive.value) return;
+function navigateTo(next: StageId, ev?: MouseEvent) {
+  if (next === activeStage.value || morphActive.value) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const meta = STAGE_META[next];
 
@@ -129,24 +136,34 @@ function navigateTo(next: StageId) {
     return;
   }
 
-  shutterCode.value = meta.code;
-  shutterLabel.value = meta.label;
-  shutterActive.value = true;
+  // Capture exact click origin so Diamond / Iris match-cuts burst directly from your pointer
+  const ox = ev ? Math.round((ev.clientX / Math.max(1, window.innerWidth)) * 100) : 50;
+  const oy = ev ? Math.round((ev.clientY / Math.max(1, window.innerHeight)) * 100) : 50;
+
+  morphOrigin.value = { x: ox, y: oy };
+  morphKind.value = meta.morph;
+  morphCode.value = meta.code;
+  morphLabel.value = meta.label;
+  morphTarget.value = next;
+  morphActive.value = true;
+  cameraPhase.value = "out";
   playShutterSlash();
 
-  window.clearTimeout(shutterMidTimer);
-  window.clearTimeout(shutterEndTimer);
+  window.clearTimeout(midTimer);
+  window.clearTimeout(endTimer);
 
-  shutterMidTimer = window.setTimeout(() => {
+  midTimer = window.setTimeout(() => {
     activeStage.value = next;
     hoverWatermark.value = "";
     window.scrollTo({ top: 0 });
     history.replaceState(null, "", next === "lobby" ? "#top" : `#${next}`);
-  }, 240);
+    cameraPhase.value = "in";
+  }, 290);
 
-  shutterEndTimer = window.setTimeout(() => {
-    shutterActive.value = false;
-  }, 600);
+  endTimer = window.setTimeout(() => {
+    morphActive.value = false;
+    cameraPhase.value = "idle";
+  }, 760);
 }
 
 function incrementPat() {
@@ -184,8 +201,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeyDown);
-  window.clearTimeout(shutterMidTimer);
-  window.clearTimeout(shutterEndTimer);
+  window.clearTimeout(midTimer);
+  window.clearTimeout(endTimer);
   document.body.classList.remove("laser-mode");
 });
 </script>
@@ -203,7 +220,7 @@ onBeforeUnmount(() => {
     @replay-pv="replayPv"
   />
 
-  <main class="terminal-main">
+  <main class="terminal-main" :class="`cam-${cameraPhase}`">
     <LobbyStage
       v-if="activeStage === 'lobby'"
       :profile="NOW_PROFILE"
@@ -244,10 +261,14 @@ onBeforeUnmount(() => {
     <span class="hud-keys">KEYS: 0-4 切换 · L 逗猫</span>
   </footer>
 
-  <StageShutter
-    :active="shutterActive"
-    :code="shutterCode"
-    :label="shutterLabel"
+  <MatchCutTransition
+    :active="morphActive"
+    :kind="morphKind"
+    :origin-x="morphOrigin.x"
+    :origin-y="morphOrigin.y"
+    :code="morphCode"
+    :label="morphLabel"
+    :target-stage="morphTarget"
   />
 
   <PvIntro :key="pvKey" :show="showPv" @done="onPvDone" />
@@ -275,6 +296,28 @@ onBeforeUnmount(() => {
   position: relative;
   z-index: 2;
   padding-top: 52px;
+  transform-origin: center center;
+  transition: transform 0.32s var(--ease-snap), opacity 0.24s ease;
+}
+
+.terminal-main.cam-out {
+  transform: perspective(1400px) rotateY(-5deg) scale(0.96);
+  opacity: 0.72;
+}
+
+.terminal-main.cam-in {
+  animation: camSwingIn 0.44s var(--ease-snap) both;
+}
+
+@keyframes camSwingIn {
+  from {
+    transform: perspective(1400px) rotateY(5deg) scale(1.03);
+    opacity: 0.5;
+  }
+  to {
+    transform: perspective(1400px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
 }
 
 .hud-bottom {

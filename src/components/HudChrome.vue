@@ -8,7 +8,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "navigate", stage: StageId): void;
+  (e: "navigate", stage: StageId, ev?: MouseEvent): void;
   (e: "toggle-theme"): void;
   (e: "toggle-laser"): void;
   (e: "replay-pv"): void;
@@ -29,7 +29,7 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
       type="button"
       class="hud-brand"
       title="返回主屏 (0)"
-      @click="emit('navigate', 'lobby')"
+      @click="emit('navigate', 'lobby', $event)"
     >
       <img src="/favicon.png" alt="" class="hud-cat-ic" />
       <span class="hud-brand-text display">BY107</span>
@@ -43,7 +43,7 @@ const tabs: Array<{ id: StageId; code: string; label: string }> = [
         type="button"
         class="hud-tab"
         :class="{ active: props.activeStage === tab.id }"
-        @click="emit('navigate', tab.id)"
+        @click="emit('navigate', tab.id, $event)"
       >
         <span class="tab-code mono">{{ tab.code }}</span>
         <span class="tab-label">{{ tab.label }}</span>

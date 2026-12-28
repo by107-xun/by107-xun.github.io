@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import type { WorkItem } from "../lib/content";
 import { playTacticalClick } from "../lib/sound";
+import BarcodeStrip from "./BarcodeStrip.vue";
 
 const props = defineProps<{
   works: WorkItem[];
@@ -12,11 +13,10 @@ const slideIdx = ref(0);
 const lightboxSrc = ref("");
 const lightboxCap = ref("");
 
-// Tactical Arknights stage coordinates (percentage inside SVG map)
 const nodeCoords = [
-  { x: 20, y: 62 },
+  { x: 22, y: 62 },
   { x: 52, y: 34 },
-  { x: 82, y: 58 },
+  { x: 80, y: 58 },
 ];
 
 const selectedWork = computed(() => props.works[selectedIdx.value] ?? props.works[0]);
@@ -46,20 +46,34 @@ function selectSlide(idx: number) {
           <div class="stage-kicker mono">STAGE 02 // OPERATIONS MAP</div>
           <h1 class="stage-h1">作品</h1>
         </div>
-        <span class="stage-hint mono">SELECT NODE TO INSPECT</span>
+        <div class="head-right">
+          <span class="stage-hint mono">COORD {{ nodeCoords[selectedIdx]?.x }}.0N · {{ nodeCoords[selectedIdx]?.y }}.0E</span>
+          <span class="hazard-bar" aria-hidden="true" />
+        </div>
       </header>
 
       <div class="ops-grid">
-        <!-- Left: Arknights Stage-Select Route Map -->
+        <!-- Left: Arknights Topographic Stage Map -->
         <div class="ops-map stagger-in">
           <div class="map-hud-tl mono">SECTOR // BY107-MAIN</div>
+          <div class="map-hud-tr mono">RADAR: LIVE</div>
+          <div class="map-hud-bl mono">GRID 1:107</div>
           <div class="map-hud-br mono">
             NODE {{ String(selectedIdx + 1).padStart(2, "0") }} / {{ String(works.length).padStart(2, "0") }}
           </div>
 
+          <!-- Topographic contour SVG + animated route vectors -->
           <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Topographic elevation contours -->
+            <path d="M-5 74 C 18 52, 34 86, 62 66 S 88 42, 108 55" fill="none" stroke="var(--line)" stroke-width="0.25" />
+            <path d="M-5 60 C 20 38, 38 72, 66 50 S 88 26, 108 38" fill="none" stroke="var(--line)" stroke-width="0.25" />
+            <path d="M-5 44 C 24 22, 42 54, 72 34 S 92 14, 108 24" fill="none" stroke="var(--line)" stroke-width="0.22" opacity="0.6" />
+            <ellipse cx="52" cy="34" rx="18" ry="11" fill="none" stroke="var(--line)" stroke-width="0.22" stroke-dasharray="1 1.5" />
+            <ellipse cx="22" cy="62" rx="16" ry="10" fill="none" stroke="var(--line)" stroke-width="0.22" stroke-dasharray="1 1.5" />
+
+            <!-- Stage route polyline -->
             <polyline
-              points="20,62 52,34 82,58"
+              points="22,62 52,34 80,58"
               fill="none"
               stroke="var(--line-strong)"
               stroke-width="0.45"
@@ -68,25 +82,33 @@ function selectSlide(idx: number) {
             />
             <polyline
               v-if="selectedIdx >= 1"
-              points="20,62 52,34"
+              points="22,62 52,34"
               fill="none"
               stroke="var(--crimson)"
-              stroke-width="0.65"
+              stroke-width="0.7"
             />
             <polyline
               v-if="selectedIdx >= 2"
-              points="52,34 82,58"
+              points="52,34 80,58"
               fill="none"
               stroke="var(--crimson)"
-              stroke-width="0.65"
+              stroke-width="0.7"
             />
           </svg>
 
-          <!-- Animated rotating reticle snapping onto selected stage -->
+          <!-- Subtle diagonal radar scan sweep -->
+          <div class="radar-sweep" aria-hidden="true" />
+
+          <!-- Axis coordinate ticks -->
+          <div class="ruler-top mono" aria-hidden="true">
+            <span>00</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
+          </div>
+
+          <!-- Rotating double-diamond reticle snapping onto selected stage -->
           <div
             class="lock-reticle"
             :style="{
-              left: `${nodeCoords[selectedIdx]?.x ?? 20}%`,
+              left: `${nodeCoords[selectedIdx]?.x ?? 22}%`,
               top: `${nodeCoords[selectedIdx]?.y ?? 62}%`,
             }"
             aria-hidden="true"
@@ -108,7 +130,10 @@ function selectSlide(idx: number) {
               <span class="node-core" />
             </span>
             <span class="node-plate">
-              <span class="node-code mono">{{ w.code || `OP-0${idx + 1}` }}</span>
+              <span class="node-plate-head">
+                <span class="node-code mono">{{ w.code || `OP-0${idx + 1}` }}</span>
+                <span class="node-pip" />
+              </span>
               <span class="node-name display">{{ w.name }}</span>
               <span class="node-status mono">{{ w.status }}</span>
             </span>
@@ -168,14 +193,15 @@ function selectSlide(idx: number) {
               </span>
             </div>
 
-            <div class="brief-actions">
+            <div class="brief-foot">
+              <BarcodeStrip :code="`${selectedWork.code || 'OP'}-${selectedWork.year}`" :height="14" />
               <a
                 :href="selectedWork.repoUrl"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="tac-btn accent deploy-btn"
               >
-                <span>OPEN REPOSITORY</span>
+                <span>OPEN REPO</span>
                 <span class="mono">↗</span>
               </a>
             </div>
@@ -205,11 +231,11 @@ function selectSlide(idx: number) {
 <style scoped>
 .stage-view {
   min-height: calc(100vh - 52px);
-  padding: 44px clamp(20px, 5vw, 64px) 110px;
+  padding: 40px clamp(20px, 5vw, 64px) 100px;
 }
 
 .ops-wrap {
-  width: min(1240px, 100%);
+  width: min(1260px, 100%);
   margin: 0 auto;
 }
 
@@ -218,9 +244,9 @@ function selectSlide(idx: number) {
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 20px;
+  padding-bottom: 18px;
   border-bottom: 2px solid var(--line-strong);
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .stage-kicker {
@@ -237,23 +263,42 @@ function selectSlide(idx: number) {
   line-height: 1;
 }
 
+.head-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
 .stage-hint {
   font-size: 11px;
   letter-spacing: 0.16em;
   color: var(--ink-dim);
 }
 
+.hazard-bar {
+  width: 96px;
+  height: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hazard),
+    var(--hazard) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
 .ops-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(350px, 0.92fr);
   gap: 24px;
   align-items: stretch;
 }
 
-/* Arknights Stage Map */
+/* Arknights Topographic Stage Map */
 .ops-map {
   position: relative;
-  min-height: 490px;
+  min-height: 510px;
   border: 1px solid var(--line-strong);
   background:
     linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
@@ -264,16 +309,56 @@ function selectSlide(idx: number) {
 }
 
 .map-hud-tl,
+.map-hud-tr,
+.map-hud-bl,
 .map-hud-br {
   position: absolute;
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.18em;
   color: var(--ink-dim);
   z-index: 2;
 }
 
-.map-hud-tl { top: 14px; left: 16px; }
-.map-hud-br { bottom: 14px; right: 16px; }
+.map-hud-tl { top: 28px; left: 16px; }
+.map-hud-tr { top: 28px; right: 16px; color: var(--crimson); }
+.map-hud-bl { bottom: 12px; left: 16px; }
+.map-hud-br { bottom: 12px; right: 16px; }
+
+.ruler-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--ink-dim);
+  opacity: 0.65;
+}
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(230, 30, 42, 0.06) 49%,
+    rgba(230, 30, 42, 0.28) 50%,
+    transparent 51.5%
+  );
+  transform: translateX(-100%);
+  animation: sweepPass 7s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes sweepPass {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(120%); }
+}
 
 .route-svg {
   position: absolute;
@@ -294,10 +379,10 @@ function selectSlide(idx: number) {
 
 .lock-reticle {
   position: absolute;
-  width: 68px;
-  height: 68px;
-  margin-left: -34px;
-  margin-top: -34px;
+  width: 74px;
+  height: 74px;
+  margin-left: -37px;
+  margin-top: -37px;
   border: 1.5px solid var(--crimson);
   pointer-events: none;
   z-index: 2;
@@ -305,13 +390,12 @@ function selectSlide(idx: number) {
   animation: reticleSpin 10s linear infinite;
 }
 
-.lock-reticle::before,
-.lock-reticle::after {
+.lock-reticle::before {
   content: "";
   position: absolute;
   inset: 6px;
   border: 1px dashed var(--hazard);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 @keyframes reticleSpin {
@@ -351,7 +435,7 @@ function selectSlide(idx: number) {
 }
 
 .stage-node:hover .node-diamond {
-  transform: rotate(45deg) scale(1.16);
+  transform: rotate(45deg) scale(1.18);
   border-color: var(--crimson);
 }
 
@@ -367,13 +451,26 @@ function selectSlide(idx: number) {
 .node-plate {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   padding: 6px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--bg);
-  min-width: 122px;
+  min-width: 132px;
   box-shadow: var(--shadow-hard);
   transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.node-plate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.node-pip {
+  width: 6px;
+  height: 6px;
+  background: var(--hazard);
 }
 
 .stage-node.active .node-plate {
@@ -389,21 +486,19 @@ function selectSlide(idx: number) {
   font-weight: 700;
 }
 
-.stage-node.active .node-code {
-  color: var(--crimson);
-}
-
 .node-name {
   font-size: 17px;
   font-weight: 800;
   letter-spacing: 0.05em;
   line-height: 1.15;
+  text-align: left;
 }
 
 .node-status {
   font-size: 9.5px;
   letter-spacing: 0.14em;
-  opacity: 0.72;
+  opacity: 0.7;
+  text-align: left;
 }
 
 /* Briefing panel */
@@ -411,7 +506,7 @@ function selectSlide(idx: number) {
   border: 1px solid var(--line-strong);
   border-top: 4px solid var(--crimson);
   background: var(--surface);
-  padding: 24px 26px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
 }
@@ -420,11 +515,11 @@ function selectSlide(idx: number) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .brief-code {
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   color: var(--ink-dim);
 }
@@ -447,33 +542,33 @@ function selectSlide(idx: number) {
 
 .brief-title {
   margin: 0 0 4px;
-  font-size: clamp(2.1rem, 3.6vw, 2.8rem);
+  font-size: clamp(2.1rem, 3.6vw, 2.7rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 0.96;
 }
 
 .brief-sub {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 14.5px;
   font-weight: 600;
   color: var(--ink);
 }
 
 .brief-desc {
-  margin: 0 0 18px;
-  font-size: 14px;
+  margin: 0 0 16px;
+  font-size: 13.8px;
   line-height: 1.78;
   color: var(--ink-secondary);
 }
 
 .brief-visual {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .visual-box {
   width: 100%;
-  aspect-ratio: 16 / 9.6;
+  aspect-ratio: 16 / 9.5;
   border: 1px solid var(--line);
   background: #f8f8f5;
   padding: 6px;
@@ -530,7 +625,7 @@ function selectSlide(idx: number) {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .brief-chip {
@@ -541,14 +636,20 @@ function selectSlide(idx: number) {
   color: var(--ink-secondary);
 }
 
-.brief-actions {
+.brief-foot {
   margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .deploy-btn {
-  width: 100%;
-  height: 44px;
-  font-size: 13.5px;
+  height: 42px;
+  padding: 0 22px;
+  font-size: 13px;
   letter-spacing: 0.1em;
 }
 
@@ -626,7 +727,7 @@ function selectSlide(idx: number) {
     grid-template-columns: 1fr;
   }
   .ops-map {
-    min-height: 300px;
+    min-height: 320px;
   }
 }
 </style>
