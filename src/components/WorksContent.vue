@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
       @mouseleave="onListLeave"
     >
       <div class="index-inner">
-        <p class="index-caption mono">VEGA · 造物 · 悬停预览雕塑 · 点击展开</p>
+        <p class="index-caption mono">VEGA · 造物 · 悬停预览 · 点击展开</p>
 
         <button
           v-for="(item, idx) in works"
@@ -121,8 +121,9 @@ onBeforeUnmount(() => {
             <span class="work-arrow" aria-hidden="true">↗</span>
             <span class="work-title">{{ item.name }}</span>
           </span>
+          <span class="work-sub">{{ item.subtitle }}</span>
           <span class="work-meta mono">
-            {{ item.year }} / {{ item.subtitle }} / {{ item.status }}
+            {{ item.year }} · {{ item.status }}
           </span>
         </button>
       </div>
@@ -137,10 +138,13 @@ onBeforeUnmount(() => {
         </button>
 
         <header class="dossier-head">
+          <p class="dossier-kicker mono">
+            {{ activeWork.year }} · {{ activeWork.status }}
+          </p>
           <h1 ref="detailTitleRef" class="dossier-title">{{ activeWork.name }}</h1>
           <p class="dossier-sub">{{ activeWork.subtitle }}</p>
           <p class="dossier-meta mono">
-            {{ activeWork.year }} · {{ activeWork.status }} · {{ activeWork.highlights.join(" / ") }}
+            {{ activeWork.highlights.join("  ·  ") }}
           </p>
         </header>
 
@@ -166,9 +170,9 @@ onBeforeUnmount(() => {
             class="dossier-img"
             @click="stepImage(1)"
           />
-          <figcaption class="gallery-bar mono">
-            <span>{{ activeWork.images[imageIndex].caption }}</span>
-            <span v-if="activeWork.images.length > 1" class="gallery-nav">
+          <figcaption class="gallery-bar">
+            <span class="gallery-caption">{{ activeWork.images[imageIndex].caption }}</span>
+            <span v-if="activeWork.images.length > 1" class="gallery-nav mono">
               <button type="button" class="gal-btn" aria-label="上一张" @click="stepImage(-1)">←</button>
               <span>{{ String(imageIndex + 1).padStart(2, "0") }} / {{ String(activeWork.images.length).padStart(2, "0") }}</span>
               <button type="button" class="gal-btn" aria-label="下一张" @click="stepImage(1)">→</button>
@@ -255,14 +259,15 @@ onBeforeUnmount(() => {
   transform: translate(0, 0);
 }
 
-/* Signature Keita-inspired ultra-light monumental typography */
+/* Literary exhibition display typography pairing Cormorant Garamond + Noto Serif SC */
 .work-title {
   display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(36px, 4.6vw, 58px);
-  font-weight: 200;
+  font-family: var(--font-literary);
+  font-size: clamp(42px, 5vw, 66px);
+  font-weight: 300;
+  font-variant-numeric: lining-nums;
   line-height: 1.06;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.012em;
   color: var(--ink);
   transition: color 0.18s ease;
 }
@@ -271,10 +276,19 @@ onBeforeUnmount(() => {
   color: var(--accent);
 }
 
-.work-meta {
-  font-size: 11.5px;
-  font-weight: 500;
+.work-sub {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 300;
+  line-height: 1.65;
   letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+
+.work-meta {
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
   color: var(--ink-muted);
 }
 
@@ -322,8 +336,11 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   padding: 4px 8px 4px 0;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  font-family: var(--font-serif);
   font-size: 12.5px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
   color: var(--ink-muted);
   transition: color 0.15s ease;
 }
@@ -342,24 +359,35 @@ onBeforeUnmount(() => {
 }
 
 .dossier-head {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.dossier-kicker {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
 }
 
 .dossier-title {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(38px, 4.4vw, 54px);
-  font-weight: 200;
+  font-family: var(--font-literary);
+  font-size: clamp(40px, 4.5vw, 56px);
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
   line-height: 1.06;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.012em;
   color: var(--ink);
 }
 
 .dossier-sub {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--font-serif);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 300;
   letter-spacing: 0.03em;
   color: var(--ink-secondary);
@@ -368,6 +396,7 @@ onBeforeUnmount(() => {
 .dossier-meta {
   margin: 0;
   font-size: 11px;
+  font-weight: 400;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
 }
@@ -376,10 +405,10 @@ onBeforeUnmount(() => {
   margin: 0 0 22px;
   max-width: 580px;
   font-family: var(--font-serif);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 300;
-  line-height: 1.95;
-  letter-spacing: 0.02em;
+  line-height: 2;
+  letter-spacing: 0.025em;
   color: var(--ink-secondary);
 }
 
@@ -392,8 +421,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   padding-bottom: 4px;
-  font-size: 13px;
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   color: var(--accent);
   border-bottom: 1px solid var(--accent-soft);
   transition: border-color 0.16s ease;
@@ -421,7 +452,7 @@ onBeforeUnmount(() => {
 .dossier-img {
   display: block;
   width: 100%;
-  max-height: 44vh;
+  max-height: 38vh;
   object-fit: contain;
   cursor: pointer;
   border-radius: 2px;
@@ -432,10 +463,16 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--rule);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-muted);
+}
+
+.gallery-caption {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: 0.04em;
 }
 
 .gallery-nav {
