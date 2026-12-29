@@ -59,29 +59,36 @@ onBeforeUnmount(() => {
       <div class="index-inner">
         <p class="index-caption mono">ALTAIR · 长笺 · 慢一点写下来的长句子</p>
 
-        <button
-          v-for="(item, idx) in essays"
-          :key="item.slug"
-          type="button"
-          class="essay-item"
-          :class="{
-            'is-hovered': hoveredSlug === item.slug,
-            'is-dimmed': hoveredSlug !== null && hoveredSlug !== item.slug,
-          }"
-          :style="{ '--stagger': `${idx * 55}ms` }"
-          @mouseenter="hoveredSlug = item.slug"
-          @focus="hoveredSlug = item.slug"
-          @click="openEssay(item, $event)"
-        >
-          <span class="essay-title-line">
-            <span class="essay-arrow" aria-hidden="true">→</span>
-            <span class="essay-title">{{ item.title }}</span>
-          </span>
-          <span class="essay-meta mono">
-            {{ item.date }} / {{ item.tag }} / 约 {{ item.readMinutes }} 分钟
-          </span>
-          <span class="essay-summary">{{ item.summary }}</span>
-        </button>
+        <template v-if="essays.length">
+          <button
+            v-for="(item, idx) in essays"
+            :key="item.slug"
+            type="button"
+            class="essay-item"
+            :class="{
+              'is-hovered': hoveredSlug === item.slug,
+              'is-dimmed': hoveredSlug !== null && hoveredSlug !== item.slug,
+            }"
+            :style="{ '--stagger': `${idx * 55}ms` }"
+            @mouseenter="hoveredSlug = item.slug"
+            @focus="hoveredSlug = item.slug"
+            @click="openEssay(item, $event)"
+          >
+            <span class="essay-title-line">
+              <span class="essay-arrow" aria-hidden="true">→</span>
+              <span class="essay-title">{{ item.title }}</span>
+            </span>
+            <span class="essay-meta mono">
+              {{ item.date }} / {{ item.tag }} / 约 {{ item.readMinutes }} 分钟
+            </span>
+            <span class="essay-summary">{{ item.summary }}</span>
+          </button>
+        </template>
+
+        <div v-else class="empty-state">
+          <p class="empty-title">尚无长笺。</p>
+          <p class="empty-sub">之后写下来的长句子，会安静地收在这里。</p>
+        </div>
       </div>
     </div>
 
@@ -146,6 +153,28 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 10.5px;
   letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.empty-state {
+  text-align: right;
+}
+
+.empty-title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.empty-sub {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
   color: var(--ink-muted);
 }
 

@@ -55,52 +55,59 @@ function resonate(id: string, ev: MouseEvent) {
 <template>
   <section class="ramblings-stage" aria-label="浮光">
     <div class="stream-scroll clean-scroll">
-      <div class="stream-inner">
+      <div class="stream-inner" :class="{ 'is-empty': !ramblings.length }">
         <p class="stream-kicker mono">SPICA · 浮光 · 零星念头与片刻碎片</p>
-        <header class="stream-head">
-          <div class="mood-bar" role="tablist" aria-label="按心境筛选">
-            <button
-              v-for="mood in moods"
-              :key="mood"
-              type="button"
-              class="mood-btn"
-              role="tab"
-              :aria-selected="activeMood === mood"
-              :class="{ active: activeMood === mood }"
-              @click="selectMood(mood)"
-            >
-              <span class="mood-dot" aria-hidden="true" />
-              <span>{{ mood }}</span>
-            </button>
-          </div>
-          <span class="count-tag mono">{{ String(filtered.length).padStart(2, "0") }}</span>
-        </header>
-
-        <div class="notes-list">
-          <article
-            v-for="(item, idx) in filtered"
-            :key="item.id"
-            class="note-item"
-            :style="{ '--stagger': `${Math.min(idx, 8) * 32}ms` }"
-          >
-            <div class="note-meta mono">
-              <span>{{ formatDate(item.date) }}</span>
-              <span class="sep">/</span>
-              <span>{{ item.mood }} · {{ item.tag }}</span>
+        <template v-if="ramblings.length">
+          <header class="stream-head">
+            <div class="mood-bar" role="tablist" aria-label="按心境筛选">
+              <button
+                v-for="mood in moods"
+                :key="mood"
+                type="button"
+                class="mood-btn"
+                role="tab"
+                :aria-selected="activeMood === mood"
+                :class="{ active: activeMood === mood }"
+                @click="selectMood(mood)"
+              >
+                <span class="mood-dot" aria-hidden="true" />
+                <span>{{ mood }}</span>
+              </button>
             </div>
+            <span class="count-tag mono">{{ String(filtered.length).padStart(2, "0") }}</span>
+          </header>
 
-            <div class="note-body prose" v-html="item.html" />
-
-            <button
-              type="button"
-              class="resonate-btn mono"
-              :class="{ active: (counts[item.id] || 0) > 0 }"
-              @click="resonate(item.id, $event)"
+          <div class="notes-list">
+            <article
+              v-for="(item, idx) in filtered"
+              :key="item.id"
+              class="note-item"
+              :style="{ '--stagger': `${Math.min(idx, 8) * 32}ms` }"
             >
-              <span class="res-dot" aria-hidden="true" />
-              <span>{{ (counts[item.id] || 0) > 0 ? `同感 · ${counts[item.id]}` : "同感" }}</span>
-            </button>
-          </article>
+              <div class="note-meta mono">
+                <span>{{ formatDate(item.date) }}</span>
+                <span class="sep">/</span>
+                <span>{{ item.mood }} · {{ item.tag }}</span>
+              </div>
+
+              <div class="note-body prose" v-html="item.html" />
+
+              <button
+                type="button"
+                class="resonate-btn mono"
+                :class="{ active: (counts[item.id] || 0) > 0 }"
+                @click="resonate(item.id, $event)"
+              >
+                <span class="res-dot" aria-hidden="true" />
+                <span>{{ (counts[item.id] || 0) > 0 ? `同感 · ${counts[item.id]}` : "同感" }}</span>
+              </button>
+            </article>
+          </div>
+        </template>
+
+        <div v-else class="empty-state">
+          <p class="empty-title">尚未落笔。</p>
+          <p class="empty-sub">等有想说的话，再慢慢留在这里。</p>
         </div>
       </div>
     </div>
@@ -129,6 +136,37 @@ function resonate(id: string, ev: MouseEvent) {
 
 .stream-inner {
   width: 100%;
+}
+
+.stream-inner.is-empty {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.empty-state {
+  margin-top: 10px;
+}
+
+.empty-title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.empty-sub {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
 }
 
 .stream-kicker {
