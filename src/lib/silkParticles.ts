@@ -8,7 +8,7 @@
 export type SilkMode =
   | "home"
   | "work-partita"
-  | "work-iki"
+  | "work-j4"
   | "work-site"
   | "work-detail"
   | "ramblings"
@@ -300,7 +300,7 @@ export function evaluateManifoldTarget(
     return;
   }
 
-  if (mode === "work-iki") {
+  if (mode === "work-j4") {
     // Graceful sculptural 3D Möbius silk ribbon floating in left-center space
     const theta = v * Math.PI * 2 + t * 0.2;
     const halfW = 0.28 * (0.78 + 0.22 * Math.cos(theta * 2));

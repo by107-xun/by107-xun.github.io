@@ -15,7 +15,7 @@ const emit = defineEmits<{
 
 const WORK_SILK: Record<string, SilkMode> = {
   partita: "work-partita",
-  "by107-iki": "work-iki",
+  "by107-j4": "work-j4",
   "by107-site": "work-site",
 };
 
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
   object-fit: contain;
   cursor: pointer;
   border-radius: 2px;
-  box-shadow: 0 24px 60px -30px rgba(15, 24, 38, 0.25);
+  filter: drop-shadow(0 20px 36px rgba(15, 24, 38, 0.16));
 }
 
 .gallery-bar {

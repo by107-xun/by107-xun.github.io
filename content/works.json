@@ -31,21 +31,27 @@
     ]
   },
   {
-    "id": "by107-iki",
+    "id": "by107-j4",
     "code": "02",
     "featured": false,
-    "name": "by107.iki",
-    "subtitle": "开源 2D 骨骼形象与伴宠黑猫",
-    "status": "打磨中",
+    "name": "by107 · J4",
+    "subtitle": "Three.js 实时 2D 分层网格冬装形象",
+    "status": "内置于 Partita",
     "year": "2026",
-    "description": "面向开源 2D 骨骼管线做的冬装角色和动作资源，顺手附带了一只圆滚滚的小黑猫。",
+    "description": "面向 Partita 桌面舞台做的冬装实时 2D 形象。基于 Three.js 透明画布驱动头身摇曳、视线与口型，叠了五套手绘日常动作层（理围巾、扶眼镜、呵手、撩发、整袖口），在待机、倾听、思考与开口之间自然切换。",
     "highlights": [
-      "Open 2D Rig",
-      "Companion Cat",
-      "Expressions"
+      "Three.js 2D Mesh Rig",
+      "5 Painted Gesture Layers",
+      "Lip-Sync & Idle FSM",
+      "MIT Open Source"
     ],
     "repoUrl": "https://github.com/by107-xun/Partita",
-    "images": []
+    "images": [
+      {
+        "src": "/assets/works/by107-j4.webp",
+        "caption": "01 · 冬装立绘与分层动作基础层"
+      }
+    ]
   },
   {
     "id": "by107-site",
