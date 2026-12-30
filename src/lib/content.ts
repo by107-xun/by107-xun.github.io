@@ -2,6 +2,12 @@ import ramblingsRaw from "../../content/ramblings.md?raw";
 import nowRaw from "../../content/now.md?raw";
 import worksData from "../../content/works.json";
 import { estimateReadingMinutes, renderMarkdown } from "./markdown";
+import type { SilkMode } from "./silkParticles";
+
+export interface EssayMovement {
+  stage: SilkMode;
+  label: string;
+}
 
 export interface RamblingItem {
   id: string;
@@ -18,6 +24,8 @@ export interface EssayItem {
   date: string;
   tag: string;
   summary: string;
+  art: string;
+  movements: EssayMovement[];
   readMinutes: number;
   body: string;
   html: string;
@@ -102,6 +110,19 @@ function loadRamblings(): RamblingItem[] {
   return items.sort((a, b) => b.date.localeCompare(a.date));
 }
 
+function extractEssayMovements(body: string): EssayMovement[] {
+  const movements: EssayMovement[] = [];
+  const re = /^<!--\s*stage:([a-z0-9-]+):([^>]+?)\s*-->$/gim;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(body)) !== null) {
+    movements.push({
+      stage: m[1].trim() as SilkMode,
+      label: m[2].trim(),
+    });
+  }
+  return movements;
+}
+
 function loadEssays(): EssayItem[] {
   const modules = import.meta.glob("../../content/essays/*.md", {
     query: "?raw",
@@ -113,12 +134,15 @@ function loadEssays(): EssayItem[] {
   for (const [filepath, raw] of Object.entries(modules)) {
     const slug = filepath.split("/").pop()?.replace(/\.md$/i, "") || "essay";
     const { meta, body } = parseFrontmatter(raw);
+    const movements = extractEssayMovements(body);
     essays.push({
       slug,
       title: meta.title || slug,
       date: meta.date || "",
       tag: meta.tag || "杂记",
-      summary: meta.summary || body.slice(0, 88),
+      summary: meta.summary || body.replace(/<!--[\s\S]*?-->/g, "").trim().slice(0, 88),
+      art: meta.art || "",
+      movements,
       readMinutes: estimateReadingMinutes(body),
       body,
       html: renderMarkdown(body),

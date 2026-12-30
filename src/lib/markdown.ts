@@ -40,10 +40,13 @@ export function renderMarkdown(md: string): string {
   let listMode: "ul" | "ol" | null = null;
   let quoteBuf: string[] = [];
   let paraBuf: string[] = [];
+  let nextParaCoda = false;
 
   const flushPara = () => {
     if (!paraBuf.length) return;
-    out.push(`<p>${renderInline(paraBuf.join(" "))}</p>`);
+    const cls = nextParaCoda ? ' class="prose-coda"' : "";
+    nextParaCoda = false;
+    out.push(`<p${cls}>${renderInline(paraBuf.join(" "))}</p>`);
     paraBuf = [];
   };
   const flushList = () => {
@@ -85,6 +88,41 @@ export function renderMarkdown(md: string): string {
       flushPara();
       flushList();
       flushQuote();
+      continue;
+    }
+
+    const stageMark = /^<!--\s*stage:([a-z0-9-]+):([^>]+?)\s*-->$/i.exec(line.trim());
+    if (stageMark) {
+      flushPara();
+      flushList();
+      flushQuote();
+      const stage = escapeHtml(stageMark[1].trim());
+      const label = escapeHtml(stageMark[2].trim());
+      out.push(`<div class="essay-stage-mark" data-stage="${stage}" data-label="${label}" aria-hidden="true"></div>`);
+      continue;
+    }
+
+    if (/^<!--\s*pause\s*-->$/i.test(line.trim())) {
+      flushPara();
+      flushList();
+      flushQuote();
+      out.push('<div class="prose-pause" aria-hidden="true"><span></span></div>');
+      continue;
+    }
+
+    if (/^<!--\s*coda\s*-->$/i.test(line.trim())) {
+      flushPara();
+      flushList();
+      flushQuote();
+      nextParaCoda = true;
+      continue;
+    }
+
+    if (/^---+$/.test(line.trim())) {
+      flushPara();
+      flushList();
+      flushQuote();
+      out.push('<hr class="prose-rule" />');
       continue;
     }
 
@@ -149,7 +187,10 @@ export function renderMarkdown(md: string): string {
 }
 
 export function estimateReadingMinutes(md: string): number {
-  const clean = md.replace(/```[\s\S]*?```/g, " ").replace(/[#>*`\-_[\]()]/g, " ");
+  const clean = md
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[#>*`\-_[\]()]/g, " ");
   const cjk = (clean.match(/[\u4e00-\u9fff]/g) ?? []).length;
   const words = (clean.replace(/[\u4e00-\u9fff]/g, " ").match(/[a-zA-Z0-9]+/g) ?? []).length;
   return Math.max(1, Math.ceil(cjk / 320 + words / 200));

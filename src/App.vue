@@ -51,6 +51,7 @@ const soundOn = ref<boolean>(loadSound());
 const activeRoute = ref<RouteId>(readHashRoute());
 const workSilk = ref<SilkMode>("work-partita");
 const essayReading = ref(false);
+const essaySilk = ref<SilkMode | null>(null);
 
 // Easter Eggs: (1) Space freezes flowing particles for 3D inspection, (2) typing "cat"/"meow" or triple-clicking cobalt dot summons minimalist one-line cat
 const frozen = ref(false);
@@ -75,7 +76,9 @@ const currentSilk = computed<SilkMode>(() => {
   if (activeRoute.value === "home") return "home";
   if (activeRoute.value === "works") return workSilk.value;
   if (activeRoute.value === "ramblings") return "ramblings";
-  if (activeRoute.value === "essays") return essayReading.value ? "essays-read" : "essays-list";
+  if (activeRoute.value === "essays") {
+    return essaySilk.value ?? (essayReading.value ? "essays-read" : "essays-list");
+  }
   return "now";
 });
 
@@ -145,7 +148,10 @@ function playSoftTick() {
 function navigateTo(next: RouteId) {
   if (next === activeRoute.value) return;
   easterCatActive.value = false;
-  if (next !== "essays") essayReading.value = false;
+  if (next !== "essays") {
+    essayReading.value = false;
+    essaySilk.value = null;
+  }
   activeRoute.value = next;
   history.replaceState(null, "", next === "home" ? "#top" : `#${next}`);
   if (soundOn.value) playTacticalClick(next === "home" ? 680 : 880);
@@ -357,6 +363,8 @@ onBeforeUnmount(() => {
             key="essays"
             :essays="ESSAYS"
             @reading-change="essayReading = $event"
+            @silk-change="essaySilk = $event"
+            @pulse="triggerPulse"
             @tick="playSoftTick"
           />
 

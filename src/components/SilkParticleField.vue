@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   createGrainMetadata,
   evaluateManifoldTarget,
+  isEssayArtMode,
   loadEasterSignature,
   STEPS,
   STRANDS,
@@ -72,8 +73,10 @@ function syncColorsFromCss() {
 
 function initParticles() {
   const out = { x: 0, y: 0, z: 0, alphaBoost: 1, forceAccent: false, forceDeep: false };
+  const essayShiftX = isEssayArtMode(props.mode) && vw > 820 ? -0.46 : 0;
   for (let i = 0; i < TOTAL_GRAINS; i++) {
     evaluateManifoldTarget(props.mode, meta[i], i, 0, out);
+    out.x += essayShiftX;
     if (reducedMotion) {
       px[i] = out.x;
       py[i] = out.y;
@@ -195,11 +198,14 @@ function renderFrame(nowMs: number) {
   const projTone = new Uint8Array(TOTAL_GRAINS);
 
   const isDark = props.theme === "dark";
-  const baseOpacity = isDark ? 0.78 : 0.78;
+  const isEssayArt = isEssayArtMode(props.mode);
+  const essayShiftX = isEssayArt && vw > 820 ? (vw < 1180 ? -0.54 : -0.48) : 0;
+  const baseOpacity = isEssayArt && vw <= 820 ? 0.28 : isDark ? 0.78 : 0.78;
 
   for (let i = 0; i < TOTAL_GRAINS; i++) {
     const m = meta[i];
     evaluateManifoldTarget(props.mode, m, i, simTime, evalOut);
+    evalOut.x += essayShiftX;
 
     if (reducedMotion) {
       px[i] = evalOut.x;
@@ -236,7 +242,7 @@ function renderFrame(nowMs: number) {
         }
       }
 
-      // Active ripples from rambling resonance clicks
+      // Active ripples from rambling resonance or essay quote clicks
       for (let r = 0; r < ripples.length; r++) {
         const rip = ripples[r];
         const prog = rip.age / rip.maxAge;
@@ -258,9 +264,10 @@ function renderFrame(nowMs: number) {
       pz[i] += vz[i] * dt;
     }
 
-    // 3D rotation & perspective projection
-    const x1 = px[i] * cosY + pz[i] * sinY;
-    const z1 = -px[i] * sinY + pz[i] * cosY;
+    // 3D rotation & perspective projection (orbit cleanly around sculpture center when in essay art mode)
+    const lx = px[i] - essayShiftX;
+    const x1 = lx * cosY + pz[i] * sinY + essayShiftX;
+    const z1 = -lx * sinY + pz[i] * cosY;
     const y2 = py[i] * cosX - z1 * sinX;
     const z2 = py[i] * sinX + z1 * cosX;
 
@@ -271,25 +278,35 @@ function renderFrame(nowMs: number) {
     projX[i] = sx;
     projY[i] = sy;
 
-    // Smooth depth fade + delicate top-left header legibility protection
+    // Smooth depth fade + delicate top-left header & right essay column legibility protection
     const depthShade = Math.max(0.18, Math.min(1.0, 0.62 + z2 * 0.45));
     const headerProtect =
       sx < 260 && sy < 290
         ? Math.max(0.24, Math.min(1, Math.hypot((sx - 120) / 180, (sy - 130) / 190)))
         : 1;
+    const readingProtect =
+      isEssayArt && vw > 820 && sx > vw * 0.39
+        ? Math.max(0.08, 1 - ((sx - vw * 0.39) / (vw * 0.1)) * 0.92)
+        : 1;
 
     const nearCursorBoost =
       ptrActive && Math.hypot(sx - ptrPxX, sy - ptrPxY) < 95 ? 1.32 : 1.0;
 
-    projA[i] = Math.min(0.96, baseOpacity * depthShade * evalOut.alphaBoost * headerProtect * nearCursorBoost);
+    projA[i] = Math.min(
+      0.96,
+      baseOpacity * depthShade * evalOut.alphaBoost * headerProtect * readingProtect * nearCursorBoost,
+    );
     projSize[i] = (props.mode === "easter-cat" ? Math.max(1.35, m.size * 1.25) : m.size) * persp;
     projTone[i] = evalOut.forceAccent ? 2 : evalOut.forceDeep ? 0 : m.tone;
   }
 
-  // 1. Whisper-thin translucent silk contour filaments on every 6th strand (disabled on signature doodle for razor clarity)
+  // 1. Whisper-thin translucent silk contour filaments on every 6th strand
   if (
     props.mode !== "work-detail" &&
     props.mode !== "essays-read" &&
+    props.mode !== "essay-lattice" &&
+    props.mode !== "essay-pulse" &&
+    props.mode !== "essay-cosmos" &&
     props.mode !== "easter-cat" &&
     burstEnergy < 0.35
   ) {
@@ -349,7 +366,11 @@ watch(
     const gentle =
       (prev === "essays-list" && next === "essays-read") ||
       (prev === "essays-read" && next === "essays-list");
-    if (!gentle) {
+    const betweenEssayMovements =
+      isEssayArtMode(next) && (isEssayArtMode(prev) || prev === "essays-list");
+    if (betweenEssayMovements) {
+      injectMorphDispersal(0.28);
+    } else if (!gentle) {
       injectMorphDispersal(next === "easter-cat" ? 1.15 : 0.72);
     }
     if (reducedMotion) renderFrame(performance.now());
